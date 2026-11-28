@@ -7,6 +7,7 @@ const msg = document.getElementById('gateMessage');
 const form = document.getElementById('loginForm');
 const localKey = 'connectplus-platform-v1';
 const recoveryKey = 'connectplus-platform-v1-recovery';
+const syncedKey = 'connectplus-platform-v1-last-synced';
 let supabase, currentRevision = null, teamRevision = null, memberRole = null, splitStorage = false;
 let pendingState = null, saveTimer = null, saveChain = Promise.resolve();
 let loadingState = false;
@@ -20,6 +21,15 @@ let accessCheckBusy = false;
 const ADMIN_FIELDS = ['partners', 'referrals', 'financeRecords', 'fixedCosts'];
 const TEAM_FIELDS = ['quote', 'savedQuotes', 'plan', 'visit', 'savedVisits', 'receipt', 'receipts', 'execution', 'savedExecutions'];
 function copy(value) { return JSON.parse(JSON.stringify(value ?? {})); }
+function rememberSyncedState(data) {
+  try { localStorage.setItem(syncedKey, JSON.stringify(data)); } catch {}
+}
+function readSyncedState() {
+  try {
+    const value = JSON.parse(localStorage.getItem(syncedKey) || 'null');
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+  } catch { return null; }
+}
 function teamSafeState(value) {
   const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   const data = Object.fromEntries(TEAM_FIELDS.filter(field => Object.hasOwn(source, field)).map(field => [field, copy(source[field])]));
@@ -84,6 +94,7 @@ async function initializeState(data) {
     if (teamError) throw teamError;
     teamRevision = teamRow.revision;
   }
+  rememberSyncedState(data);
 }
 async function saveCloudState(stateObj) {
   if (memberRole === 'technician') {
@@ -109,6 +120,7 @@ async function saveCloudState(stateObj) {
     if (!revisions) throw new Error('O banco não confirmou a sincronização das duas áreas.');
     currentRevision = revisions.admin_revision;
     teamRevision = revisions.team_revision;
+    rememberSyncedState(stateObj);
     return;
   }
   const { data, error } = await supabase.from('internal_app_state')
@@ -116,6 +128,7 @@ async function saveCloudState(stateObj) {
     .eq('id', 'connectplus').eq('revision', currentRevision).select('revision').maybeSingle();
   if (error || !data) throw error || new Error('Os dados online mudaram em outra sessão. Atualize a plataforma.');
   currentRevision = data.revision;
+  rememberSyncedState(stateObj);
 }
 
 function say(text, error = false) {
@@ -162,6 +175,7 @@ function bindBackupImport() {
         if (teamError) throw teamError;
         teamRevision = teamRow.revision;
       }
+      rememberSyncedState(data);
       localStorage.setItem(localKey, JSON.stringify(data));
       localStorage.setItem(recoveryKey, JSON.stringify({ savedAt: new Date().toISOString(), data }));
       sessionStorage.setItem('cp-cloud-state-loaded', '1');
@@ -412,6 +426,7 @@ function askImport(localData) {
       say('Enviando os dados para a área interna segura…');
       await initializeState(localData);
       localStorage.setItem(localKey, JSON.stringify(localData));
+      rememberSyncedState(localData);
       sessionStorage.setItem('cp-cloud-state-loaded', '1'); sessionStorage.setItem('cp-allow-hydrate', '1');
       location.reload();
     } catch (e) { say(`Não foi possível importar: ${e.message}`, true); }
@@ -456,6 +471,7 @@ function askResolveConflict(localData, cloudState) {
         currentRevision = data.revision;
       }
       localStorage.setItem(localKey, JSON.stringify(localData));
+      rememberSyncedState(localData);
       sessionStorage.setItem('cp-cloud-state-loaded', '1'); sessionStorage.setItem('cp-allow-hydrate', '1');
       location.reload();
     } catch (e) { say(`Não foi possível sincronizar: ${e.message}`, true); }
@@ -463,6 +479,7 @@ function askResolveConflict(localData, cloudState) {
   document.getElementById('keepCloudData').onclick = () => {
     localStorage.setItem(recoveryKey, JSON.stringify({ savedAt: new Date().toISOString(), data: localData }));
     localStorage.setItem(localKey, JSON.stringify(cloudState.data));
+    rememberSyncedState(cloudState.data);
     sessionStorage.setItem('cp-cloud-state-loaded', '1'); sessionStorage.setItem('cp-allow-hydrate', '1');
     location.reload();
   };
@@ -549,16 +566,20 @@ async function loadSecureState() {
 
   const localData = member.role === 'technician' ? null : parseLocal();
   const localMatchesRemote = stableStringify(localData) === stableStringify(remoteData);
+  const syncedData = member.role === 'technician' ? null : readSyncedState();
+  const localMatchesSynced = !!localData && !!syncedData && stableStringify(localData) === stableStringify(syncedData);
   const localMatchesTeamOnly = member.role !== 'technician' && splitStorage && localData &&
     !hasPrivateData(localData) &&
     stableStringify(teamSafeState(localData)) === stableStringify(teamSafeState(remoteData));
   if (member.role === 'technician' || !localMatchesRemote) {
-    if (localData && member.role !== 'technician' && !localMatchesTeamOnly && !sessionStorage.getItem('cp-cloud-state-loaded')) {
+    if (localData && member.role !== 'technician' && !localMatchesTeamOnly &&
+        !sessionStorage.getItem('cp-cloud-state-loaded') && !localMatchesSynced) {
       showGate();
       return askResolveConflict(localData, { revision: currentRevision, data: remoteData });
     }
     localStorage.setItem(localKey, JSON.stringify(remoteData));
     localStorage.setItem(recoveryKey, JSON.stringify({ savedAt: new Date().toISOString(), data: remoteData }));
+    if (member.role !== 'technician') rememberSyncedState(remoteData);
     if (!sessionStorage.getItem('cp-cloud-state-loaded')) {
       sessionStorage.setItem('cp-cloud-state-loaded', '1');
       sessionStorage.setItem('cp-allow-hydrate', '1');
@@ -566,6 +587,7 @@ async function loadSecureState() {
       return;
     }
   }
+  if (member.role !== 'technician') rememberSyncedState(remoteData);
   if (!sessionStorage.getItem('cp-allow-hydrate')) {
     sessionStorage.setItem('cp-allow-hydrate', '1');
     location.reload();
