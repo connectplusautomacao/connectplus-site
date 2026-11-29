@@ -646,16 +646,74 @@ function documentUploadPanel() {
       <button id="portalDocumentSend" class="button primary" type="submit">Enviar e liberar no portal</button>
       <button id="refreshPortalDocumentProjects" class="button secondary" type="button">Atualizar lista de projetos</button>
       <p id="portalDocumentStatus" class="portal-sync-status" role="status" aria-live="polite"></p>
-    </form>`;
+    </form>
+    <div class="portal-review-audit">
+      <div class="portal-review-audit-heading"><div><h3>Termos de leitura do contrato</h3><p>Consulte quem confirmou a leitura da versão liberada no portal.</p></div><button id="refreshPortalDocumentReviews" class="button secondary" type="button">Consultar confirmações</button></div>
+      <div id="portalDocumentReviews" class="portal-review-list" role="status" aria-live="polite">Selecione um projeto e consulte as confirmações registradas.</div>
+    </div>`;
   panel.append(section);
   refreshDocumentProjectOptions();
   document.getElementById('refreshPortalDocumentProjects').addEventListener('click', refreshDocumentProjectOptions);
+  document.getElementById('refreshPortalDocumentReviews').addEventListener('click', loadDocumentReviewAcknowledgements);
   const fileInput = document.getElementById('portalDocumentFile');
   fileInput.addEventListener('change', () => {
     const title = document.getElementById('portalDocumentTitle');
     if (!title.value.trim() && fileInput.files?.[0]) title.value = fileInput.files[0].name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
   });
   document.getElementById('portalDocumentForm').addEventListener('submit', uploadProjectDocument);
+}
+
+function renderDocumentReviewAcknowledgements(rows) {
+  const list = document.getElementById('portalDocumentReviews');
+  if (!list) return;
+  list.replaceChildren();
+  if (!rows.length) {
+    list.textContent = 'Ainda não há termos de leitura confirmados para este projeto.';
+    return;
+  }
+  for (const record of rows) {
+    const card = document.createElement('article');
+    card.className = 'portal-review-record';
+    const title = document.createElement('strong');
+    title.textContent = record.document_title || record.document_file_name || 'Contrato';
+    const summary = document.createElement('p');
+    const date = record.acknowledged_at ? new Date(record.acknowledged_at).toLocaleString('pt-BR') : 'Data indisponível';
+    summary.textContent = `${record.account_email || 'Conta do cliente'} · Leitura confirmada em ${date}`;
+    const details = document.createElement('details');
+    const label = document.createElement('summary');
+    label.textContent = 'Ver comprovante do registro';
+    const receipt = document.createElement('div');
+    receipt.className = 'portal-review-receipt';
+    const protocol = document.createElement('p');
+    protocol.textContent = `Protocolo: ${record.id}`;
+    const file = document.createElement('p');
+    file.textContent = `Arquivo: ${record.document_file_name || '—'}`;
+    const hash = document.createElement('p');
+    hash.textContent = `Integridade da versão (SHA-256): ${record.document_sha256 || '—'}`;
+    const statement = document.createElement('p');
+    statement.textContent = `Termo confirmado: ${record.acknowledgement_text || '—'}`;
+    receipt.append(protocol, file, hash, statement);
+    details.append(label, receipt);
+    card.append(title, summary, details);
+    list.append(card);
+  }
+}
+
+async function loadDocumentReviewAcknowledgements() {
+  const code = document.getElementById('portalDocumentProject')?.value;
+  const button = document.getElementById('refreshPortalDocumentReviews');
+  const list = document.getElementById('portalDocumentReviews');
+  if (!code) { if (list) list.textContent = 'Selecione um projeto antes de consultar.'; return; }
+  if (button) { button.disabled = true; button.textContent = 'Consultando…'; }
+  if (list) list.textContent = 'Buscando confirmações do cliente…';
+  try {
+    const result = await callFunction({ action: 'document_review_list', code });
+    renderDocumentReviewAcknowledgements(result.acknowledgements || []);
+  } catch (error) {
+    if (list) list.textContent = error.message || 'Não foi possível consultar as confirmações.';
+  } finally {
+    if (button) { button.disabled = false; button.textContent = 'Consultar confirmações'; }
+  }
 }
 
 function documentMime(file) {

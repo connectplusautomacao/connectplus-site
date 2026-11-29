@@ -15,7 +15,7 @@ let firstAccessInviteActive = false;
 let projectLoadGeneration = 0;
 let currentUser = null;
 let pendingNotificationNotices = [];
-let pendingSignatureDocument = null;
+let pendingReviewDocument = null;
 
 function updateFingerprint(update) {
   return [update.created_at || '', update.title || '', update.message || ''].join('|');
@@ -162,23 +162,26 @@ function supportFingerprint(request) {
   return [request.id || '', request.status || '', request.updated_at || request.created_at || ''].join('|');
 }
 
-function renderNotificationCenter(projectNode, updates, documents, supportRequests, unseenEvents, signatures = []) {
+function renderNotificationCenter(projectNode, updates, documents, supportRequests, unseenEvents, acknowledgements = []) {
   supportRequests = supportRequests || [];
-  const signaturesByDocument = new Map(signatures.map((signature) => [signature.document_id, signature]));
+  const acknowledgementsByDocument = new Map(acknowledgements.map((record) => [record.document_id, record]));
   const section = document.createElement('section');
   section.className = 'client-notification-center';
   section.setAttribute('aria-label', 'Novidades do projeto');
   const items = [
     ...updates.map((record) => ({ kind: 'project', fingerprint: updateFingerprint(record), title: record.title || 'Andamento do projeto atualizado', message: record.message || '', date: record.created_at, record })),
     ...documents.map((record) => {
-      const signature = signaturesByDocument.get(record.id);
+      const isContract = /contrato/i.test(`${record.title || ''} ${record.file_name || ''}`) && /\.pdf$/i.test(record.file_name || '');
+      const acknowledgement = isContract ? acknowledgementsByDocument.get(record.id) : null;
       return {
         kind: 'documents', fingerprint: documentFingerprint(record),
-        title: signature ? 'Documento assinado' : record.title || 'Novo documento disponível',
-        message: signature
-          ? `Assinado por ${signature.signer_name} em ${formatDateTime(signature.signed_at)}.`
-          : 'Documento liberado para consulta neste portal.',
-        date: signature?.signed_at || record.created_at, record, signature,
+        title: acknowledgement ? 'Leitura do contrato confirmada' : record.title || 'Novo documento disponível',
+        message: acknowledgement
+          ? `Leitura confirmada em ${formatDateTime(acknowledgement.acknowledged_at)}. A assinatura será presencial, em papel.`
+          : isContract
+            ? 'Contrato disponível para revisão. A assinatura será presencial, em papel.'
+            : 'Documento liberado para consulta neste portal.',
+        date: acknowledgement?.acknowledged_at || record.created_at, record, isContract, acknowledgement,
       };
     }),
     ...supportRequests.filter((record) => record.updated_at && record.created_at
@@ -275,10 +278,11 @@ function renderNotificationCenter(projectNode, updates, documents, supportReques
       const action = document.createElement('button');
       action.type = 'button';
       action.className = 'notification-document-action';
-      const canSign = /contrato/i.test(`${item.record.title || ''} ${item.record.file_name || ''}`)
-        && /\.pdf$/i.test(item.record.file_name || '') && !item.signature;
-      action.textContent = canSign ? 'Revisar e assinar' : 'Baixar documento';
-      action.addEventListener('click', () => canSign ? openSignatureDialog(item.record) : downloadDocument(item.record, action));
+      const needsReview = item.isContract && !item.acknowledgement;
+      action.textContent = needsReview ? 'Revisar contrato e confirmar leitura' : 'Baixar documento';
+      action.addEventListener('click', () => needsReview
+        ? openReviewDialog(item.record)
+        : downloadDocument(item.record, action));
       content.append(action);
     }
     content.append(date);
@@ -306,7 +310,7 @@ function addEmpty(container, message) {
   container.append(box);
 }
 
-function renderProject(project, updates, documents, unseenEvents = [], supportRequests = [], signatures = []) {
+function renderProject(project, updates, documents, unseenEvents = [], supportRequests = [], acknowledgements = []) {
   const node = $('projectTemplate').content.firstElementChild.cloneNode(true);
   node.dataset.projectId = String(project.id);
   node.querySelector('[data-field="code"]').textContent = project.code;
@@ -317,7 +321,7 @@ function renderProject(project, updates, documents, unseenEvents = [], supportRe
   node.querySelector('[data-field="progressBar"]').style.width = `${pct}%`;
   node.querySelector('[data-field="nextStep"]').textContent = project.next_step || 'A equipe atualizará em breve';
   node.querySelector('[data-field="expectedDate"]').textContent = formatDate(project.expected_date);
-  renderNotificationCenter(node, updates, documents, supportRequests, unseenEvents, signatures);
+  renderNotificationCenter(node, updates, documents, supportRequests, unseenEvents, acknowledgements);
 
   const proposal = project.approved_proposal;
   if (proposal && typeof proposal === 'object') {
@@ -528,22 +532,22 @@ async function submitSupport(event, projectId, node) {
   }
 }
 
-async function openSignatureDialog(doc) {
-  pendingSignatureDocument = doc;
-  const dialog = $('signatureDialog');
-  $('signatureDocumentTitle').textContent = doc.title || 'Documento Connect Plus';
-  $('signatureDocumentFile').textContent = doc.file_name || 'Arquivo protegido no portal';
-  $('signatureSignerName').value = '';
-  $('signatureConsent').checked = false;
-  $('signatureStatus').textContent = '';
-  $('signatureStatus').classList.remove('error', 'success');
-  $('confirmSignature').hidden = false;
-  $('confirmSignature').disabled = false;
-  $('signatureClose').textContent = 'Voltar';
+async function openReviewDialog(doc) {
+  pendingReviewDocument = doc;
+  const dialog = $('reviewDialog');
+  $('reviewDocumentTitle').textContent = doc.title || 'Contrato Connect Plus';
+  $('reviewDocumentFile').textContent = doc.file_name || 'Arquivo protegido no portal';
+  $('reviewConsent').checked = false;
+  $('reviewStatus').textContent = '';
+  $('reviewStatus').classList.remove('error', 'success');
+  $('confirmReview').hidden = false;
+  $('confirmReview').disabled = false;
+  $('confirmReview').textContent = 'Confirmar que revisei';
+  $('reviewClose').textContent = 'Voltar ao contrato';
   dialog.showModal();
 }
 
-async function callClientSignature(payload) {
+async function callClientReview(payload) {
   const { data, error } = await client.auth.getSession();
   if (error || !data.session?.access_token) throw new Error('Sua sessão expirou. Entre novamente no portal.');
   const response = await fetch(`${SUPABASE_URL}/functions/v1/client-projects`, {
@@ -556,7 +560,7 @@ async function callClientSignature(payload) {
     body: JSON.stringify(payload),
   });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.error || 'Não foi possível registrar a assinatura agora.');
+  if (!response.ok) throw new Error(result.error || 'Não foi possível registrar a confirmação agora.');
   return result;
 }
 
@@ -577,46 +581,38 @@ async function loadClientSupportRequests(projectId) {
   return result.requests || [];
 }
 
-async function confirmClientSignature() {
-  const button = $('confirmSignature');
-  const status = $('signatureStatus');
-  const signerName = $('signatureSignerName').value.trim();
-  if (!pendingSignatureDocument) return;
-  if (signerName.length < 2) {
-    status.textContent = 'Informe seu nome completo para continuar.';
-    status.classList.add('error');
-    $('signatureSignerName').focus();
-    return;
-  }
-  if (!$('signatureConsent').checked) {
-    status.textContent = 'Confirme que leu o documento e concorda em assiná-lo eletronicamente.';
+async function confirmClientReview() {
+  const button = $('confirmReview');
+  const status = $('reviewStatus');
+  if (!pendingReviewDocument) return;
+  if (!$('reviewConsent').checked) {
+    status.textContent = 'Marque o termo para confirmar que revisou o documento e está ciente da assinatura presencial.';
     status.classList.add('error');
     return;
   }
   button.disabled = true;
-  button.textContent = 'Registrando assinatura…';
+  button.textContent = 'Registrando confirmação…';
   status.textContent = '';
   status.classList.remove('error', 'success');
   try {
-    const result = await callClientSignature({
-      action: 'client_sign_document',
-      documentId: pendingSignatureDocument.id,
-      signerName,
+    const result = await callClientReview({
+      action: 'client_acknowledge_document_review',
+      documentId: pendingReviewDocument.id,
       accepted: true,
     });
-    const receipt = result.signature?.id ? String(result.signature.id) : 'registrado';
-    status.textContent = result.alreadySigned
-      ? 'Este documento já consta como assinado pela sua conta.'
-      : `Assinatura registrada. Comprovante ${receipt}. A confirmação ficou vinculada a esta versão do documento.`;
+    const receipt = result.acknowledgement?.id ? String(result.acknowledgement.id) : 'registrado';
+    status.textContent = result.alreadyAcknowledged
+      ? 'A leitura desta versão já consta como confirmada pela sua conta.'
+      : `Confirmação de leitura registrada. Protocolo ${receipt}. A assinatura será presencial, em papel.`;
     status.classList.add('success');
     button.hidden = true;
-    $('signatureClose').textContent = 'Concluir';
-    try { await loadProjects(currentUser); } catch { /* The recorded signature remains confirmed if a later refresh fails. */ }
+    $('reviewClose').textContent = 'Concluir';
+    try { await loadProjects(currentUser); } catch { /* The recorded review remains confirmed if a later refresh fails. */ }
   } catch (error) {
-    status.textContent = error.message || 'Não foi possível registrar a assinatura.';
+    status.textContent = error.message || 'Não foi possível registrar a confirmação.';
     status.classList.add('error');
     button.disabled = false;
-    button.textContent = 'Continuar para assinar';
+    button.textContent = 'Confirmar que revisei';
   }
 }
 
@@ -668,9 +664,9 @@ async function loadProjects(user) {
     const { data: docs, error: docsError } = docsResult;
     const { data: supportRequests, error: supportError } = supportResult;
     if (updatesError || docsError) throw updatesError || docsError;
-    const signatureResult = await client.from('client_document_signatures')
-      .select('id, document_id, signer_name, signed_at, document_sha256')
-      .eq('project_id', project.id).eq('user_id', user.id).order('signed_at', { ascending: false });
+    const acknowledgementResult = await client.from('client_document_review_acknowledgements')
+      .select('id, document_id, acknowledged_at, document_title, document_file_name, document_sha256, acknowledgement_text')
+      .eq('project_id', project.id).eq('user_id', user.id).order('acknowledged_at', { ascending: false });
     if (requestGeneration !== projectLoadGeneration) return;
     const projectUpdates = updates || [];
     const projectDocuments = docs || [];
@@ -686,7 +682,8 @@ async function loadProjects(user) {
       const fingerprints = unseenEvents.filter((event) => event.kind === kind).map((event) => event.fingerprint);
       if (fingerprints.length) pendingNotificationNotices.push({ projectId: project.id, kind, fingerprints });
     }
-    renderProject(project, projectUpdates, projectDocuments, unseenEvents, supportError ? null : requests, signatureResult.error ? [] : (signatureResult.data || []));
+    if (acknowledgementResult.error) throw acknowledgementResult.error;
+    renderProject(project, projectUpdates, projectDocuments, unseenEvents, supportError ? null : requests, acknowledgementResult.data || []);
   }
   showUpdateNotice();
 }
@@ -833,10 +830,10 @@ $('updateNoticeView').addEventListener('click', () => {
     ?.querySelector('.client-notification-center')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
 $('updateNoticeDismiss').addEventListener('click', dismissUpdateNotice);
-$('signatureClose').addEventListener('click', () => $('signatureDialog').close());
-$('confirmSignature').addEventListener('click', confirmClientSignature);
-$('downloadSignatureDocument').addEventListener('click', () => {
-  if (pendingSignatureDocument) downloadDocument(pendingSignatureDocument, $('downloadSignatureDocument'));
+$('reviewClose').addEventListener('click', () => $('reviewDialog').close());
+$('confirmReview').addEventListener('click', confirmClientReview);
+$('downloadReviewDocument').addEventListener('click', () => {
+  if (pendingReviewDocument) downloadDocument(pendingReviewDocument, $('downloadReviewDocument'));
 });
 
 init().catch(() => {

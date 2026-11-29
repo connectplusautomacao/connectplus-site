@@ -13,6 +13,17 @@
 .portal-document-upload input,.portal-document-upload select{max-width:100%;padding:.7rem;border:1px solid #cbd8e6;border-radius:8px;font:inherit;background:#fff}
 .portal-document-upload input[type=file]{padding:.55rem}
 .portal-document-upload button{justify-self:start}
+.portal-review-audit{margin-top:1.25rem;padding-top:1rem;border-top:1px solid #d7e2ed}
+.portal-review-audit-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.portal-review-audit-heading h3,.portal-review-audit-heading p{margin:0}
+.portal-review-audit-heading p{margin-top:.25rem;color:#62758c;font-size:.88rem}
+.portal-review-list{display:grid;gap:.7rem;margin-top:.85rem;color:#62758c;font-size:.9rem}
+.portal-review-record{padding:.85rem;border:1px solid #d7e2ed;border-radius:10px;background:#f8fbff;color:#173653}
+.portal-review-record>p{margin:.25rem 0 .55rem;color:#62758c;font-size:.85rem}
+.portal-review-record details{border-top:1px solid #d7e2ed;padding-top:.5rem}
+.portal-review-record summary{cursor:pointer;color:#0879d8;font-weight:700}
+.portal-review-receipt{overflow-wrap:anywhere;font-size:.82rem;color:#405a75}
+.portal-review-receipt p{margin:.4rem 0;white-space:pre-wrap}
 .execution-diary{margin-top:20px;padding:18px;border:1px solid #d3e1ef;border-radius:14px;background:#f8fbff}
 .execution-diary .eyebrow{margin:0 0 4px;color:#087ca8;font-size:11px;font-weight:800;letter-spacing:.12em}
 .execution-diary h3{margin:0 0 5px}
