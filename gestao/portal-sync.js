@@ -629,7 +629,7 @@ function documentUploadPanel() {
   if (!panel || document.getElementById('portalDocumentUpload')) return;
   const section = document.createElement('section');
   section.id = 'portalDocumentUpload';
-  section.className = 'card portal-document-upload';
+  section.className = 'card portal-document-upload no-print';
   section.innerHTML = `
     <h2>Documentos para o cliente</h2>
     <p class="hint">Envie contrato, fotos ou relatório para o projeto já liberado. O arquivo ficará privado e visível somente para o cliente associado.</p>
