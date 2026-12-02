@@ -192,12 +192,20 @@ footer{gap:24px;padding:28px clamp(18px,6vw,88px);border-top:1px solid var(--cp-
 .about-partner-visual{background-image:linear-gradient(180deg,rgba(3,13,25,.04) 12%,rgba(3,13,25,.18) 36%,rgba(3,13,25,.74) 100%),url('parceria-corretores-smart-home.png');}
 
 /* Painel ilustrativo de automação no celular */
-.panels .phone{display:grid;grid-template-columns:minmax(0,1fr) 230px;align-items:center;gap:18px;overflow:hidden;background:radial-gradient(ellipse at 78% 46%,rgba(13,144,212,.26),transparent 34%),linear-gradient(135deg,#0c2740 0%,#071a2e 62%,#061426 100%)}
+.panels .phone{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,216px);align-items:center;gap:clamp(18px,2vw,26px);overflow:hidden;background:radial-gradient(ellipse at 78% 46%,rgba(13,144,212,.26),transparent 34%),linear-gradient(135deg,#0c2740 0%,#071a2e 62%,#061426 100%)}
 .panels .phone::before,.panels .phone::after{content:none}
 .panels .phone-copy{position:relative;z-index:1;min-width:0}
 .panels .phone .eyebrow{display:block;margin:0 0 14px;font-size:10px;letter-spacing:.18em}
 .panels .phone h2,.panels .phone p,.panels .phone a{position:relative;z-index:1;max-width:none}
-.home-control-panel{position:relative;z-index:1;width:100%;padding:17px 14px 12px;border:1px solid rgba(143,220,246,.48);border-radius:26px;background:linear-gradient(160deg,#102d47,#071526 78%);box-shadow:0 20px 48px rgba(0,0,0,.4),inset 0 0 0 5px rgba(255,255,255,.035);color:#f5fbff}
+.panels .phone h2{max-width:290px;font-size:clamp(26px,2.4vw,32px);line-height:1.12;letter-spacing:-.035em;overflow-wrap:normal}
+.panels .phone p{max-width:300px;font-size:15px;line-height:1.7}
+.home-control-panel{position:relative;z-index:1;width:100%;max-width:216px;justify-self:end;padding:6px;border:1px solid rgba(196,224,239,.66);border-radius:36px;background:linear-gradient(135deg,#526777 0%,#111a24 16%,#03070d 48%,#273542 82%,#080d13 100%);box-shadow:0 26px 54px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.17),inset 0 0 0 4px rgba(0,0,0,.7);color:#f5fbff}
+.home-control-panel::before{content:"";position:absolute;z-index:3;left:-3px;top:96px;width:3px;height:38px;border-radius:3px 0 0 3px;background:linear-gradient(90deg,#111923,#657887)}
+.home-control-panel::after{content:"";position:absolute;z-index:3;right:-3px;top:112px;width:3px;height:54px;border-radius:0 3px 3px 0;background:linear-gradient(90deg,#536674,#101720)}
+.home-control-screen{position:relative;min-height:350px;overflow:hidden;padding:12px 10px 12px;border:1px solid rgba(255,255,255,.13);border-radius:29px;background:radial-gradient(ellipse at 50% 0%,rgba(17,158,204,.17),transparent 44%),linear-gradient(180deg,#0b2034,#061321 82%)}
+.phone-statusbar{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;height:18px;padding:0 7px;color:#e9f5ff;font-size:8px;font-weight:700;letter-spacing:.02em}
+.phone-dynamic-island{position:absolute;z-index:1;top:8px;left:50%;width:62px;height:17px;transform:translateX(-50%);border-radius:999px;background:#020407;box-shadow:inset 0 1px 2px rgba(255,255,255,.1)}
+.home-control-screen .home-control-top{padding:10px 2px 12px}
 .home-control-top{display:flex;align-items:center;gap:9px;padding-bottom:14px;border-bottom:1px solid rgba(187,222,241,.15)}
 .home-control-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:11px;background:rgba(32,199,229,.15);color:#79e6f2;font-size:22px}
 .home-control-top>span:nth-child(2){display:grid;gap:3px;min-width:0}
@@ -219,7 +227,8 @@ footer{gap:24px;padding:28px clamp(18px,6vw,88px);border-top:1px solid var(--cp-
 .home-control-toggle.is-on{background:#078fc3}
 .home-control-toggle.is-on::after{left:13px;background:#fff}
 .home-control-footer{display:flex;justify-content:space-between;gap:4px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(187,222,241,.15);color:#9ab3c7;font-size:8px}
-@media(max-width:760px){.panels .phone{grid-template-columns:minmax(0,1fr) 230px}.panels .phone-copy{max-width:none}}
+.phone-home-indicator{width:58px;height:4px;margin:14px auto 1px;border-radius:999px;background:rgba(236,247,255,.78)}
+@media(max-width:760px){.panels .phone{grid-template-columns:minmax(0,1fr) minmax(205px,230px)}.panels .phone-copy{max-width:none}.panels .phone h2{font-size:clamp(28px,4vw,34px)}}
 @media(max-width:560px){.panels .phone{grid-template-columns:1fr;gap:22px}.home-control-panel{width:min(100%,260px);margin-inline:auto}}
 
 /* Imagem da parceria imobiliária com corretores */
