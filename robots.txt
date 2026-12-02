@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://connectplusautomacao.github.io/connectplus-site/sitemap.xml
