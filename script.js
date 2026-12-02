@@ -1,23 +1,22 @@
 function enviarWhatsApp(e) {
   e.preventDefault();
 
-  const nome = document.getElementById('nome').value;
-  const telefone = document.getElementById('telefone').value;
-  const email = document.getElementById('email').value;
+  const form = document.getElementById('leadForm');
+  if (!form.reportValidity()) return false;
+  const nome = document.getElementById('nome').value.trim();
+  const telefone = document.getElementById('telefone').value.trim();
+  const email = document.getElementById('email').value.trim();
   const imovel = document.getElementById('imovel').value;
-  const mensagem = document.getElementById('mensagem').value;
+  const mensagem = document.getElementById('mensagem').value.trim();
 
-  const texto = `Olá! Meu nome é ${nome}. WhatsApp: ${telefone}. E-mail: ${email}. Tipo de imóvel: ${imovel}. ${mensagem}`;
-
-  // Registra a conversão no Google Ads
-  if (typeof gtag_report_conversion === 'function') {
-    gtag_report_conversion();
-  }
+  const texto = [`Olá! Meu nome é ${nome}.`, telefone && `WhatsApp: ${telefone}.`, email && `E-mail: ${email}.`, imovel && `Tipo de imóvel: ${imovel}.`, mensagem].filter(Boolean).join(' ');
+  window.cpTrackAnalyticsEvent?.('lead_form_submit');
 
   // Abre o WhatsApp da Connect Plus
   window.open(
     'https://wa.me/5571993342920?text=' + encodeURIComponent(texto),
-    '_blank'
+    '_blank',
+    'noopener,noreferrer'
   );
 
   return false;

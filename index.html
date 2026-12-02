@@ -2,15 +2,6 @@
 <html lang="pt-BR">
 <head>
 <link rel="icon" type="image/png" href="favicon-connectplus-transparente.png">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-MHSVJ2VJ2D"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-    gtag('config', 'G-MHSVJ2VJ2D');
-</script>
-  
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Connect Plus | Automação Residencial</title>
@@ -19,8 +10,11 @@
 <link rel="preload" as="image" href="connectplus-hero-elegancia-2026.webp">
 <link rel="stylesheet" href="site-refresh.css?v=20261122-service-icons-svg">
 <link rel="stylesheet" href="interactive-scenes.css?v=20261122">
+<link rel="stylesheet" href="cookie-consent.css?v=20261201">
+<link rel="stylesheet" href="legal.css?v=20261201">
 </head>
 <body id="inicio">
+<a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
 <header class="header">
 <a class="logo" href="#inicio" aria-label="Connect Plus - Início">
 <img src="ConnectPlus_Logo_Horizontal_Site.png" alt="Connect Plus Automação Residencial">
@@ -74,6 +68,7 @@
 </div>
 </header>
 
+<main id="conteudo-principal">
 <section class="hero">
  <div class="hero-content">
    <span class="eyebrow">AUTOMAÇÃO RESIDENCIAL</span>
@@ -285,21 +280,24 @@
    <a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/connect-plus-204ab1430/" aria-label="LinkedIn da Connect Plus"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="8" r="1.3" fill="currentColor"/><path d="M6.3 10.5h2.4V18H6.3zm4.2 0h2.3v1c.8-1 1.8-1.3 3-1.3 2.2 0 3.7 1.4 3.7 4.2V18h-2.4v-3.3c0-1.6-.5-2.4-1.8-2.4-1.4 0-2.2.9-2.2 2.8V18h-2.6z" fill="currentColor"/></svg><span>LinkedIn</span></a>
   </div>
  </div>
- <form onsubmit="return enviarWhatsApp(event)">
+ <form id="leadForm" onsubmit="return enviarWhatsApp(event)">
   <div class="form-grid">
-   <input id="nome" required placeholder="Nome completo">
-   <input id="telefone" placeholder="WhatsApp">
-   <input id="email" type="email" placeholder="E-mail">
-   <select id="imovel"><option value="">Tipo de imóvel</option><option>Casa</option><option>Apartamento</option><option>Comercial</option></select>
+   <label for="nome">Nome <span>(obrigatório)</span><input id="nome" name="nome" autocomplete="name" maxlength="100" required placeholder="Como podemos chamar você?"></label>
+   <label for="telefone">WhatsApp <span>(opcional)</span><input id="telefone" name="telefone" type="tel" autocomplete="tel" maxlength="24" placeholder="(71) 90000-0000"></label>
+   <label for="email">E-mail <span>(opcional)</span><input id="email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="voce@exemplo.com"></label>
+   <label for="imovel">Tipo de imóvel <span>(opcional)</span><select id="imovel" name="imovel"><option value="">Selecione</option><option>Casa</option><option>Apartamento</option><option>Comercial</option></select></label>
   </div>
-  <textarea id="mensagem" placeholder="Como podemos te ajudar?"></textarea>
-  <button class="btn large" type="submit">ENVIAR SOLICITAÇÃO →</button>
+  <label for="mensagem">Mensagem <span>(opcional)</span><textarea id="mensagem" name="mensagem" maxlength="1500" placeholder="Conte, em poucas palavras, o que você precisa."></textarea></label>
+  <label class="privacy-ack"><input id="privacyAck" name="privacyAck" type="checkbox" required><span>Li o <a href="politicas.html#privacidade">Aviso de Privacidade</a> e estou ciente de que os dados informados serão colocados no link do WhatsApp para preparar a mensagem. A Meta pode receber esses dados quando o link abrir; a Connect Plus só recebe a mensagem se eu confirmar o envio no aplicativo.</span></label>
+  <button class="btn large" type="submit">ENVIAR SOLICITAÇÃO</button>
  </form>
 </section>
+</main>
 <footer>
  <a class="logo footer-logo" href="#inicio" aria-label="Connect Plus - Início"><img src="ConnectPlus_Logo_Horizontal_Site.png" alt="Connect Plus Automação Residencial"></a>
  <span>© 2026 Connect Plus Automação Residencial · Salvador - BA e Região</span>
  <div class="footer-social"><a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/connectplus_oficial/"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg><span>Instagram</span></a><a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/connect-plus-204ab1430/"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="8" r="1.3" fill="currentColor"/><path d="M6.3 10.5h2.4V18H6.3zm4.2 0h2.3v1c.8-1 1.8-1.3 3-1.3 2.2 0 3.7 1.4 3.7 4.2V18h-2.4v-3.3c0-1.6-.5-2.4-1.8-2.4-1.4 0-2.2.9-2.2 2.8V18h-2.6z" fill="currentColor"/></svg><span>LinkedIn</span></a></div>
+ <nav class="legal-links" aria-label="Políticas e termos"><a href="politicas.html#privacidade">Privacidade</a><a href="politicas.html#termos">Termos de uso</a><a href="politicas.html#cookies">Cookies</a><a href="politicas.html#reembolso">Reembolso</a><button type="button" data-cookie-settings>Ajustar cookies</button></nav>
 </footer>
 <!-- ASSISTENTE VIRTUAL CONNECT PLUS -->
 <div class="cp-chatbot">
@@ -379,9 +377,15 @@
   </section>
 
 </div>
-<!-- FIM DO ASSISTENTE VIRTUAL -->  
+<!-- FIM DO ASSISTENTE VIRTUAL -->
+<section id="cookieBanner" class="cookie-banner" role="region" aria-labelledby="cookieTitle" hidden>
+  <div class="cookie-banner-copy"><strong id="cookieTitle">Sua privacidade importa</strong><p>Usamos armazenamento essencial para guardar sua escolha. Com sua autorização, o Google Analytics mede visitas ao site. Você pode recusar ou alterar a escolha quando quiser. <a href="politicas.html#cookies">Saiba mais</a>.</p></div>
+  <div class="cookie-banner-actions"><button type="button" class="cookie-button" data-cookie-reject>Rejeitar opcionais</button><button type="button" class="cookie-button" data-cookie-settings>Personalizar</button><button type="button" class="cookie-button primary" data-cookie-accept>Aceitar analytics</button></div>
+</section>
+<dialog id="cookiePreferences" class="cookie-dialog" aria-labelledby="cookiePreferencesTitle"><form method="dialog"><p class="eyebrow">PREFERÊNCIAS DE PRIVACIDADE</p><h2 id="cookiePreferencesTitle">Escolha o que pode ser usado</h2><p>Os recursos opcionais ficam desligados até você autorizar. Sua escolha pode ser alterada depois no rodapé.</p><div class="cookie-option"><div><strong>Essenciais</strong><small>Guardam sua preferência de cookies e permitem funções solicitadas. Sempre ativos.</small></div><span class="cookie-required">Sempre ativos</span></div><label class="cookie-option" for="analyticsConsent"><span><strong>Medição de audiência</strong><small>Google Analytics: páginas visitadas e informações técnicas do navegador. Não enviamos os campos do formulário.</small></span><input id="analyticsConsent" type="checkbox"></label><div class="cookie-dialog-actions"><button type="button" class="cookie-button" data-cookie-reject>Rejeitar opcionais</button><button type="button" class="cookie-button primary" data-cookie-save>Salvar escolha</button></div><button type="button" class="cookie-dialog-close" aria-label="Fechar preferências" data-cookie-close>Fechar</button></form></dialog>
 <script src="script.js"></script>
 <script src="interactive-scenes.js?v=20261122" defer></script>
+<script src="cookie-consent.js?v=20261201" data-ga-id="G-MHSVJ2VJ2D" defer></script>
 <script>
 (function () {
   const toggle = document.querySelector('.menu-toggle');
