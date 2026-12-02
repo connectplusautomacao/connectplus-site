@@ -67,6 +67,11 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 25%,#ff
 .footer-brand strong{font-size:16px;font-weight:800;letter-spacing:.01em}
 .footer-brand small{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#536982}
 .footer-description{font-size:14px;color:#536982}
+.page-footer nav{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px 16px}
+.page-footer nav a,.foot a{color:#0876ca;text-decoration:none;font-weight:650}
+.page-footer nav a{padding:5px 0;font-size:13px}
+.page-footer nav a:hover,.foot a:hover{text-decoration:underline;text-underline-offset:3px}
+.foot a{margin:0 3px}
 @media(max-width:560px){
   .top-right span{font-size:12px}
   .top-right strong{font-size:14px}
@@ -76,6 +81,7 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 25%,#ff
   .welcome-feature small{font-size:13px}
   .dashboard-sub{font-size:14px}
   .page-footer{align-items:flex-start;gap:8px}
+  .page-footer nav{justify-content:flex-start;gap:7px 14px}
 }
 /* Proposal approved snapshot and client support form */
 .client-proposal{margin:1.5rem 0;padding:1.25rem;border:1px solid #cfe1f2;border-radius:16px;background:linear-gradient(135deg,#f4faff,#fff)}
