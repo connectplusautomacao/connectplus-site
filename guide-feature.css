@@ -116,3 +116,37 @@
     transform: perspective(950px) rotateY(14deg) rotateZ(-2deg);
   }
 }
+
+.guide-signup {
+  display: grid;
+  gap: .55rem;
+  max-width: 34rem;
+  margin: 0;
+  text-align: left;
+}
+.guide-signup-contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  gap: .6rem;
+}
+.guide-signup label { display: block; color: #fffaf0; font-size: .9rem; }
+.guide-signup input:not([type="checkbox"]), .guide-signup select {
+  width: 100%;
+  padding: .55rem .7rem;
+  border: 1px solid #52677e;
+  border-radius: 7px;
+  background: #081827;
+  color: #fffaf0;
+  color-scheme: dark;
+  font: inherit;
+}
+.guide-signup-contact label { margin-bottom: .3rem; }
+.guide-signup .guide-coupon-option { display: flex; align-items: baseline; gap: .45rem; margin-top: .3rem; }
+.guide-coupon-option input { accent-color: #e3ba62; }
+.guide-signup .guide-signup-privacy { margin: 0; color: #d6dce4; font-size: .82rem; }
+.guide-signup-privacy a { color: #edc778; text-decoration: underline; }
+.guide-signup button { border: 0; cursor: pointer; justify-self: start; font: inherit; }
+.guide-feature [hidden] { display: none; }
+.guide-signup-status:empty { display: none; }
+.guide-signup-status { margin: .6rem 0; }
+@media (max-width: 390px) { .guide-signup-contact { grid-template-columns: 1fr; } }

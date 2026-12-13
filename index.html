@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="site-refresh.css?v=20261201-referral-regulation">
 <link rel="stylesheet" href="client-portal-info.css?v=20261201">
 <link rel="stylesheet" href="interactive-scenes.css?v=20261122">
-<link rel="stylesheet" href="guide-feature.css?v=book-2027">
+<link rel="stylesheet" href="guide-feature.css?v=guide-signup-2027">
 <link rel="stylesheet" href="budget-simulator.css?v=pdf1">
 <link rel="stylesheet" href="cookie-consent.css?v=20261201">
 <link rel="stylesheet" href="legal.css?v=20261201">
@@ -189,7 +189,26 @@
       <h2 id="guide-title">Como preparar sua casa para o futuro</h2>
       <p class="guide-feature-question">Está construindo ou reformando?</p>
       <p class="guide-feature-description">Planeje automação, segurança, conectividade e sonorização com menos retrabalho.</p>
-      <a class="guide-feature-button" href="Guia-Premium-Connect-Plus-2027.pdf" target="_blank" rel="noopener" aria-label="Baixar guia gratuito em PDF, abre em nova aba">Baixar guia gratuito <span aria-hidden="true">↓</span></a>
+      <form class="guide-signup" id="guide-signup" aria-label="Pré-cadastro para o Guia 2027">
+        <label for="guide-name">Nome</label>
+        <input id="guide-name" name="name" autocomplete="name" required minlength="2" maxlength="100">
+        <div class="guide-signup-contact">
+          <div>
+            <label for="guide-channel">Contato</label>
+            <select id="guide-channel" name="channel"><option value="whatsapp">WhatsApp</option><option value="email">E-mail</option></select>
+          </div>
+          <div>
+            <label for="guide-contact" id="guide-contact-label">Seu WhatsApp</label>
+            <input id="guide-contact" name="contact" type="tel" autocomplete="tel" maxlength="160" placeholder="(71) 90000-0000" required>
+          </div>
+        </div>
+        <label class="guide-coupon-option"><input name="coupon" type="checkbox"> Quero receber o cupom CONNECTCASA de 5% em pacotes de automação residencial pelo contato informado.</label>
+        <p class="guide-signup-privacy">Seu cadastro será recebido pela equipe da Connect Plus. A oferta é opcional. <a href="politicas.html#privacidade">Aviso de privacidade</a></p>
+        <button class="guide-feature-button" type="submit">Liberar guia gratuito <span aria-hidden="true">↓</span></button>
+      </form>
+      <p id="guide-signup-status" class="guide-signup-status" role="status"></p>
+      <p id="guide-coupon-code" hidden>Seu cupom é <strong>CONNECTCASA</strong>. Informe o código ao solicitar seu orçamento para consultar as condições.</p>
+      <a id="guide-download" class="guide-feature-button" href="Guia-Premium-Connect-Plus-2027.pdf" target="_blank" rel="noopener" hidden>Baixar guia gratuito <span aria-hidden="true">↓</span></a>
     </div>
   </div>
 </section>
@@ -448,6 +467,7 @@
 <dialog id="cookiePreferences" class="cookie-dialog" aria-labelledby="cookiePreferencesTitle"><form method="dialog"><p class="eyebrow">PREFERÊNCIAS DE PRIVACIDADE</p><h2 id="cookiePreferencesTitle">Escolha o que pode ser usado</h2><p>Os recursos opcionais ficam desligados até você autorizar. Sua escolha pode ser alterada depois no rodapé.</p><div class="cookie-option"><div><strong>Essenciais</strong><small>Guardam sua preferência de cookies e permitem funções solicitadas. Sempre ativos.</small></div><span class="cookie-required">Sempre ativos</span></div><label class="cookie-option" for="analyticsConsent"><span><strong>Medição de audiência</strong><small>Google Analytics: páginas visitadas e informações técnicas do navegador. Não enviamos os campos do formulário.</small></span><input id="analyticsConsent" type="checkbox"></label><div class="cookie-dialog-actions"><button type="button" class="cookie-button" data-cookie-reject>Rejeitar opcionais</button><button type="button" class="cookie-button primary" data-cookie-save>Salvar escolha</button></div><button type="button" class="cookie-dialog-close" aria-label="Fechar preferências" data-cookie-close>Fechar</button></form></dialog>
 <script src="script.js"></script>
 <script src="budget-simulator.js?v=pdf1" defer></script>
+<script src="guide-signup.js" defer></script>
 <script src="interactive-scenes.js?v=20261122" defer></script>
 <script src="cookie-consent.js?v=20261201" data-ga-id="G-MHSVJ2VJ2D" defer></script>
 <script>
