@@ -1,0 +1,97 @@
+.guide-feature {
+  scroll-margin-top: 7rem;
+  padding: clamp(3.5rem, 8vw, 7rem) clamp(1.25rem, 5vw, 4rem);
+  background: radial-gradient(ellipse at 28% 48%, #172c40, #081522 68%);
+  color: #fffaf0;
+  border-block: 1px solid #b8965538;
+}
+
+.guide-feature-layout {
+  max-width: 1080px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(2rem, 7vw, 6rem);
+}
+
+.guide-feature-cover {
+  display: block;
+  width: min(100%, 360px);
+  height: auto;
+  justify-self: center;
+  border: 1px solid #d1ae684d;
+  border-radius: 4px;
+  box-shadow: 0 22px 55px #0008;
+}
+
+.guide-feature .guide-feature-edition {
+  margin: 0 0 1rem;
+  color: #edc778;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.guide-feature .guide-feature-edition::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 2px;
+  margin-top: 0.9rem;
+  background: #d3aa5d;
+}
+
+.guide-feature #guide-title {
+  margin: 0 0 1rem;
+  color: inherit;
+  font: 400 clamp(2.15rem, 4.8vw, 4.5rem)/1.04 Georgia, serif;
+  text-transform: none;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.guide-feature .guide-feature-question {
+  margin: 0 0 0.55rem;
+  font: 400 clamp(1.3rem, 2.5vw, 1.85rem)/1.25 Georgia, serif;
+  color: inherit;
+}
+
+.guide-feature .guide-feature-description {
+  margin: 0 0 1.55rem;
+  max-width: 44ch;
+  color: #d6dce4;
+  line-height: 1.6;
+}
+
+.guide-feature .guide-feature-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 1.2rem;
+  border-radius: 7px;
+  background: #e3ba62;
+  color: #131920;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.guide-feature .guide-feature-button:hover {
+  background: #f1d18c;
+}
+
+.guide-feature .guide-feature-button:focus-visible {
+  outline: 2px solid #fffaf0;
+  outline-offset: 4px;
+}
+
+@media (max-width: 700px) {
+  .guide-feature-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .guide-feature-cover {
+    width: min(76%, 270px);
+  }
+}
