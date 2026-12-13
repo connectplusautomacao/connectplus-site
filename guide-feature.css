@@ -141,8 +141,52 @@
   font: inherit;
 }
 .guide-signup-contact label { margin-bottom: .3rem; }
-.guide-signup .guide-coupon-option { display: flex; align-items: baseline; gap: .45rem; margin-top: .3rem; }
-.guide-coupon-option input { accent-color: #e3ba62; }
+.guide-signup .guide-coupon-option {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: .6rem;
+  padding: .45rem 0;
+  cursor: pointer;
+}
+
+.guide-signup .guide-coupon-option input[type="checkbox"] {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 2px 0 0;
+  padding: 0;
+  border: 1px solid #cea85c;
+  border-radius: 4px;
+  background: #0c1a26;
+  cursor: pointer;
+}
+
+.guide-signup .guide-coupon-option input[type="checkbox"]:checked {
+  background: #e3ba62;
+}
+
+.guide-signup .guide-coupon-option input[type="checkbox"]:checked::before {
+  content: "";
+  width: 8px;
+  height: 4px;
+  border: solid #131920;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+.guide-signup .guide-coupon-option input[type="checkbox"]:focus-visible {
+  outline: 2px solid #fffaf0;
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  .guide-signup .guide-coupon-option input[type="checkbox"] { appearance: auto; }
+  .guide-signup .guide-coupon-option input[type="checkbox"]:checked::before { content: none; }
+}
 .guide-signup .guide-signup-privacy { margin: 0; color: #d6dce4; font-size: .82rem; }
 .guide-signup-privacy a { color: #edc778; text-decoration: underline; }
 .guide-signup button { border: 0; cursor: pointer; justify-self: start; font: inherit; }
