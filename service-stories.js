@@ -5,6 +5,8 @@
 
   const cards = [...section.querySelectorAll('.service-proof-grid figure')];
   const photo = dialog.querySelector('.service-story-photo');
+  const video = dialog.querySelector('.service-story-video');
+  const play = dialog.querySelector('.service-story-play');
   const title = document.getElementById('service-story-title');
   const position = dialog.querySelector('.service-story-position');
   const progress = dialog.querySelector('.service-story-progress');
@@ -21,8 +23,22 @@
     index = (selected + cards.length) % cards.length;
     const card = cards[index];
     const link = card.querySelector('a');
-    photo.alt = card.querySelector('img').alt;
-    photo.src = link.href;
+    const cover = card.querySelector('img');
+    const isVideo = link.hasAttribute('data-story-video');
+    video.pause();
+    video.hidden = !isVideo;
+    play.hidden = !isVideo;
+    photo.hidden = isVideo;
+    if (isVideo) {
+      video.poster = cover.src;
+      video.src = link.href;
+      video.muted = false;
+    } else {
+      video.removeAttribute('src');
+      video.load();
+      photo.alt = cover.alt;
+      photo.src = link.href;
+    }
     title.textContent = card.querySelector('figcaption').textContent;
     position.textContent = (index + 1) + ' de ' + cards.length;
     segments.forEach((segment, number) => {
@@ -47,12 +63,31 @@
   previous.addEventListener('click', () => show(index - 1));
   next.addEventListener('click', () => show(index + 1));
   close.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => opener?.focus());
+  dialog.addEventListener('close', () => {
+    video.pause();
+    opener?.focus();
+  });
+  play.addEventListener('click', async () => {
+    video.muted = false;
+    try {
+      await video.play();
+    } catch {
+      if (dialog.open && !video.hidden) video.focus();
+    }
+  });
+  video.addEventListener('playing', () => {
+    if (!dialog.open || video.hidden) {
+      video.pause();
+      return;
+    }
+    if (document.activeElement === play) video.focus();
+    play.hidden = true;
+  });
   dialog.addEventListener('click', event => {
     if (event.target === dialog) dialog.close();
   });
   dialog.addEventListener('keydown', event => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (event.target === video || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
     event.preventDefault();
     show(index + (event.key === 'ArrowRight' ? 1 : -1));
   });

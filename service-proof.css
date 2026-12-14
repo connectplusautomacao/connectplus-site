@@ -14,7 +14,7 @@
 
 .service-proof-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(.9rem, 2.5vw, 1.6rem);
 }
 
@@ -106,8 +106,29 @@
 .service-story button:hover { border-color: var(--prime-gold); color: var(--prime-gold); }
 @media (max-width: 480px) {
   .service-story-stage { grid-template-columns: 1fr 1fr; }
-  .service-story-photo { grid-area: 1 / 1 / 2 / -1; }
+  .service-story-media { grid-area: 1 / 1 / 2 / -1; }
   .service-story-prev { justify-self: end; }
   .service-story-next { justify-self: start; }
   .service-story-photo { height: 62dvh; }
 }
+
+.service-story-media { position: relative; min-width: 0; }
+.service-story-video { display: block; width: 100%; height: min(68dvh, 620px); background: #07121f; border-radius: 10px; }
+.service-story .service-story-play {
+  position: absolute;
+  bottom: 3.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  height: auto;
+  min-height: 44px;
+  padding: .65rem 1rem;
+  background: var(--prime-gold);
+  color: #07121f;
+  font: 650 .95rem/1.2 system-ui, sans-serif;
+}
+.service-story .service-story-play:hover { background: #f2cc88; color: #07121f; }
+.service-story [hidden] { display: none; }
+@media (min-width: 651px) and (max-width: 950px) { .service-proof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .service-story-video { height: 62dvh; } }

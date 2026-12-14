@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="cookie-consent.css?v=20261201">
 <link rel="stylesheet" href="legal.css?v=20261201">
 <link rel="stylesheet" href="prime.css?v=1">
-<link rel="stylesheet" href="service-proof.css?v=stories">
+<link rel="stylesheet" href="service-proof.css?v=stories-video">
 </head>
 <body id="inicio" class="prime-site">
 <script type="application/ld+json">
@@ -203,6 +203,12 @@
       </a>
       <figcaption>Fechadura digital e interruptor inteligente</figcaption>
     </figure>
+    <figure>
+      <a href="servico-comando-de-voz.mp4" data-story-video target="_blank" rel="noopener" aria-label="Abrir vídeo de comando de voz (abre em nova aba)">
+        <img src="servico-comando-de-voz.webp" width="540" height="960" loading="lazy" decoding="async" alt="Sala de jantar com iluminação e painel de TV">
+      </a>
+      <figcaption>Comando de voz</figcaption>
+    </figure>
   </div>
   <dialog id="service-story" class="service-story" aria-labelledby="service-story-title">
     <div class="service-story-header">
@@ -213,7 +219,11 @@
     <p class="service-story-position" role="status"></p>
     <div class="service-story-stage">
       <button type="button" class="service-story-prev" aria-label="Destaque anterior">‹</button>
-      <img class="service-story-photo" alt="">
+      <div class="service-story-media">
+        <img class="service-story-photo" alt="">
+        <video class="service-story-video" controls playsinline preload="none" aria-label="Demonstração de comando de voz" hidden></video>
+        <button class="service-story-play" type="button" hidden>Reproduzir com som</button>
+      </div>
       <button type="button" class="service-story-next" aria-label="Próximo destaque">›</button>
     </div>
   </dialog>
@@ -508,7 +518,7 @@
 <script src="script.js"></script>
 <script src="budget-simulator.js?v=pdf1" defer></script>
 <script src="guide-signup.js" defer></script>
-<script src="service-stories.js" defer></script>
+<script src="service-stories.js?v=video" defer></script>
 <script src="interactive-scenes.js?v=20261122" defer></script>
 <script src="cookie-consent.js?v=20261201" data-ga-id="G-MHSVJ2VJ2D" defer></script>
 <script>
