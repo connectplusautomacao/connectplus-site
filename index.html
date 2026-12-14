@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="cookie-consent.css?v=20261201">
 <link rel="stylesheet" href="legal.css?v=20261201">
 <link rel="stylesheet" href="prime.css?v=1">
-<link rel="stylesheet" href="service-proof.css">
+<link rel="stylesheet" href="service-proof.css?v=stories">
 </head>
 <body id="inicio" class="prime-site">
 <script type="application/ld+json">
@@ -204,6 +204,19 @@
       <figcaption>Fechadura digital e interruptor inteligente</figcaption>
     </figure>
   </div>
+  <dialog id="service-story" class="service-story" aria-labelledby="service-story-title">
+    <div class="service-story-header">
+      <div class="service-story-progress" aria-hidden="true"></div>
+      <button type="button" class="service-story-close" aria-label="Fechar destaque" autofocus>×</button>
+    </div>
+    <h3 id="service-story-title"></h3>
+    <p class="service-story-position" role="status"></p>
+    <div class="service-story-stage">
+      <button type="button" class="service-story-prev" aria-label="Destaque anterior">‹</button>
+      <img class="service-story-photo" alt="">
+      <button type="button" class="service-story-next" aria-label="Próximo destaque">›</button>
+    </div>
+  </dialog>
 </section>
 
 <section class="guide-feature" id="guia-gratuito" aria-labelledby="guide-title">
@@ -495,6 +508,7 @@
 <script src="script.js"></script>
 <script src="budget-simulator.js?v=pdf1" defer></script>
 <script src="guide-signup.js" defer></script>
+<script src="service-stories.js" defer></script>
 <script src="interactive-scenes.js?v=20261122" defer></script>
 <script src="cookie-consent.js?v=20261201" data-ga-id="G-MHSVJ2VJ2D" defer></script>
 <script>

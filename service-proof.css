@@ -50,3 +50,64 @@
 }
 
 .service-proof-grid img[src='servico-fechadura.webp'] { object-position: center 82%; }
+
+.service-story {
+  width: min(680px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: clamp(12px, 3vw, 24px);
+  background: #0d1927;
+  border: 1px solid var(--prime-line);
+  border-radius: var(--prime-radius);
+  color: var(--prime-paper);
+  text-align: center;
+}
+.service-story::backdrop { background: #030a13d9; }
+.service-story-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+.service-story-progress { display: flex; gap: 5px; }
+.service-story-progress span { flex: 1; height: 4px; border-radius: 4px; background: #455464; }
+.service-story-progress .is-current { background: var(--prime-gold); }
+.service-story-progress .is-viewed { background: #a3824d; }
+.service-story h3 { margin: .35rem 0 0; font-size: clamp(1.1rem, 3.4vw, 1.65rem); }
+.service-story-position { margin: .2rem 0 .65rem; color: var(--prime-muted); font-size: .8rem; }
+.service-story-stage {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: clamp(4px, 1.8vw, 16px);
+}
+.service-story-photo {
+  display: block;
+  width: 100%;
+  height: min(68dvh, 620px);
+  min-height: 0;
+  border-radius: 10px;
+  background: #07121f;
+  object-fit: contain;
+}
+.service-story button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--prime-line);
+  border-radius: 50%;
+  background: var(--prime-field);
+  color: var(--prime-paper);
+  font: 400 26px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.service-story button:hover { border-color: var(--prime-gold); color: var(--prime-gold); }
+@media (max-width: 480px) {
+  .service-story-stage { grid-template-columns: 1fr 1fr; }
+  .service-story-photo { grid-area: 1 / 1 / 2 / -1; }
+  .service-story-prev { justify-self: end; }
+  .service-story-next { justify-self: start; }
+  .service-story-photo { height: 62dvh; }
+}
