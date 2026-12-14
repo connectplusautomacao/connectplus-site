@@ -1,0 +1,52 @@
+.service-proof {
+  padding: var(--prime-space) var(--prime-gutter);
+  border-top: 1px solid #d5b57a33;
+}
+
+.service-proof h2 {
+  margin: 0 0 .65rem;
+  color: var(--prime-paper);
+  font: 400 var(--prime-heading)/1.08 Georgia, serif;
+  letter-spacing: -.035em;
+}
+
+.service-proof > p { margin: 0 0 1.4rem; color: var(--prime-muted); }
+
+.service-proof-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.9rem, 2.5vw, 1.6rem);
+}
+
+.service-proof-grid figure {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--prime-line);
+  border-radius: var(--prime-radius);
+  background: var(--prime-panel);
+}
+
+.service-proof-grid a { display: block; border-radius: inherit; }
+
+.service-proof-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 55%;
+  border-radius: var(--prime-radius) var(--prime-radius) 0 0;
+}
+
+.service-proof-grid figcaption {
+  padding: .8rem 1rem;
+  font-weight: 650;
+  color: var(--prime-paper);
+}
+
+@media (max-width: 650px) {
+  .service-proof-grid { grid-template-columns: 1fr; }
+  .service-proof-grid img { aspect-ratio: 4 / 5; }
+}
+
+.service-proof-grid img[src='servico-fechadura.webp'] { object-position: center 82%; }
