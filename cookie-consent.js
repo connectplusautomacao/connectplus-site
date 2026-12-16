@@ -97,3 +97,30 @@
     }
   };
 })();
+
+;(() => {
+  // Only fixed event names pass through the existing consent gate.
+  const track = name => window.cpTrackAnalyticsEvent?.(name);
+  document.addEventListener('click', event => {
+    const target = event.target.closest?.('#guide-download, a[href]');
+    if (!target) return;
+    if (target.closest('#guide-download')) {
+      track('guide_download_click');
+    } else if (target.hostname === 'wa.me' || target.hostname === 'api.whatsapp.com') {
+      track('whatsapp_click');
+    }
+  }, true);
+  function observeGuide() {
+    const download = document.getElementById('guide-download');
+    const form = document.getElementById('guide-signup');
+    if (!download || !form) return;
+    const observer = new MutationObserver(() => {
+      if (!form.hidden || download.hidden) return;
+      observer.disconnect();
+      track('guide_signup_success');
+    });
+    observer.observe(download, { attributes: true, attributeFilter: ['hidden'] });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observeGuide, {once:true});
+  else observeGuide();
+})();
