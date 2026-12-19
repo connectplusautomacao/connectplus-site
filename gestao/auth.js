@@ -579,6 +579,18 @@ async function loadSecureState() {
     if (!local || !remote || member.role === 'technician') return false;
     const keys = ['quote','visit','receipt','execution'];
     const adjusted = {...local};
+    // Older drafts can have different numbering formats and dates.
+    const baseline = readSyncedState();
+    if (baseline && stableStringify(baseline) === stableStringify(remote)) {
+      const normalized = {...local};
+      const batch = keys.every(k => {
+        const x=local[k], y=remote[k];
+        if (!x || !y || !x.number || !y.number || x.number===y.number || x.date===y.date) return false;
+        normalized[k]={...x,number:y.number,date:y.date};
+        return true;
+      });
+      if (batch && stableStringify(normalized)===stableStringify(remote)) return true;
+    }
     for (const name of keys) {
       const a = local[name], b = remote[name];
       if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
