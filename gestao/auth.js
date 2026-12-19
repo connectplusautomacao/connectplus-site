@@ -447,7 +447,15 @@ function askResolveConflict(localData, cloudState) {
   bindBackupImport();
   const box = document.getElementById('importChoice');
   box.hidden = false;
-  say('Escolha qual versão manter ou selecione um backup JSON.');
+  const remote = cloudState.data || {}, base = readSyncedState();
+  const fieldsChanged = (a,b) => [...new Set([...Object.keys(a||{}),...Object.keys(b||{})])].filter(k=>stableStringify(a?.[k])!==stableStringify(b?.[k]));
+  const changed = fieldsChanged(localData,remote).map(k=>{
+    const left=localData[k],right=remote[k];
+    if(Array.isArray(left)||Array.isArray(right))return k+' ('+(left?.length??0)+' local / '+(right?.length??0)+' nuvem)';
+    if(left && right && typeof left==='object' && typeof right==='object')return k+' ['+fieldsChanged(left,right).slice(0,6).join(', ')+']';
+    return k;
+  });
+  say('Diferenças entre notebook e nuvem: '+changed.join(' · ')+'. '+(base?'Mudanças locais desde a sincronização: '+(fieldsChanged(localData,base).join(', ')||'nenhuma')+'. Mudanças na nuvem: '+(fieldsChanged(remote,base).join(', ')||'nenhuma')+'.':'Sem referência da última sincronização.'));
   const importTitle = document.getElementById('importTitle');
   if (importTitle) importTitle.textContent = 'Há dados diferentes neste notebook';
   const importDescription = document.getElementById('importDescription');
