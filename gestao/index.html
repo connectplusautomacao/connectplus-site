@@ -550,7 +550,7 @@ window.__cpPortalBridge={getSavedQuotes:()=>JSON.parse(JSON.stringify(db.savedQu
 <div id="cloudBadge" class="cloud-badge" hidden><span>Sincronizado</span><small id="cloudAccount"></small><button id="cloudSignOut" type="button">Sair</button></div>
 <script src="./admin-dashboard.js"></script><script src="./partner-management.js"></script><script src="./supabase-config.js"></script>
 <script src="./plan-editor.js"></script><script src="./receipt-workflow.js"></script><script src="./portal-sync-config.js"></script>
-<script type="module" src="./auth.js"></script>
+<script type="module" src="./auth.js?v=sync-20261219b"></script>
 <script type="module" src="./portal-sync.js"></script><script>
 (function enhanceTechnicalVisit(){
   for(const [k,v] of Object.entries(defaultVisit()))if(db.visit[k]===undefined)db.visit[k]=v;
