@@ -573,7 +573,25 @@ async function loadSecureState() {
   }
 
   const localData = member.role === 'technician' ? null : parseLocal();
-  const localMatchesRemote = stableStringify(localData) === stableStringify(remoteData);
+  // Ignore only a coordinated regeneration of the four draft identifiers.
+  // Compare copies only. Keep both stored versions untouched for this case.
+  function regeneratedDrafts(local, remote) {
+    if (!local || !remote || member.role === 'technician') return false;
+    const keys = ['quote','visit','receipt','execution'];
+    const adjusted = {...local};
+    for (const name of keys) {
+      const a = local[name], b = remote[name];
+      if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+      if (!a.number || !b.number || a.number === b.number || !a.date || !b.date) return false;
+      if (a.date !== local.quote.date || b.date !== remote.quote.date) return false;
+      if (a.client || b.client || a.document || b.document || a.approvedAt || b.approvedAt) return false;
+      adjusted[name] = {...a, number:b.number, date:b.date};
+    }
+    if (!/^CP-\d{5}$/.test(local.quote.number) || !/^VT-\d{5}$/.test(local.visit.number)) return false;
+    if (local.quote.items?.length) return false;
+    return stableStringify(adjusted) === stableStringify(remote);
+  }
+  const localMatchesRemote = stableStringify(localData) === stableStringify(remoteData) || regeneratedDrafts(localData, remoteData);
   const syncedData = member.role === 'technician' ? null : readSyncedState();
   const localMatchesSynced = !!localData && !!syncedData && stableStringify(localData) === stableStringify(syncedData);
   const localMatchesTeamOnly = member.role !== 'technician' && splitStorage && localData &&
