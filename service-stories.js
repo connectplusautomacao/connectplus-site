@@ -1,3 +1,4 @@
+document.querySelector('.hero-service-strip')?.remove();
 (() => {
   const section = document.getElementById('servicos-realizados');
   const dialog = document.getElementById('service-story');
