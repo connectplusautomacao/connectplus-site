@@ -5,7 +5,7 @@
 
   const campaign = document.createElement('div');
   campaign.id = 'campanha-alexa';
-  campaign.style.cssText = 'margin:0 auto 3rem;max-width:880px;scroll-margin-top:95px';
+  campaign.style.cssText = 'margin:clamp(24px,4vw,52px) auto;width:min(92%,880px);scroll-margin-top:95px';
   campaign.innerHTML = '<h2>Campanha 2027 · Ganhe uma Alexa Echo Pop</h2><p>Na contratação de um projeto de automação residencial participante. Consulte as condições.</p><div class="service-proof-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1.4vw,18px)"></div>';
   const slides = [
     ['01-Lancamento.png','Lançamento','O futuro da sua casa começa agora.'],
@@ -30,8 +30,10 @@
   contact.textContent = 'Consultar condições pelo WhatsApp';
   contact.style.cssText = 'display:block;width:fit-content;margin:1rem auto;padding:12px 18px;border-radius:28px;color:#211609;background:#edcc93;font-weight:600;text-align:center';
   campaign.append(contact);
-  section.prepend(campaign);
-  const cards = [...section.querySelectorAll('.service-proof-grid figure')];
+  const hero = document.querySelector('.hero') || document.querySelector('h1')?.closest('section');
+  if (hero) hero.after(campaign);
+  else (document.querySelector('.hero-service-strip') || section).before(campaign);
+  const cards = [...grid.querySelectorAll('figure'), ...section.querySelectorAll('.service-proof-grid figure')];
   const photo = dialog.querySelector('.service-story-photo');
   const video = dialog.querySelector('.service-story-video');
   const play = dialog.querySelector('.service-story-play');
@@ -48,7 +50,7 @@
   action.style.cssText = 'color:#edcc93;text-decoration:underline;margin-left:10px';
   const pause = document.createElement('button');
   pause.type = 'button';
-  pause.style.cssText = 'color:inherit;background:none;border:0;cursor:pointer;margin-left:8px;text-decoration:underline';
+  pause.style.cssText = 'display:inline-block;width:auto;height:auto;font:inherit;padding:3px;color:inherit;background:none;border:0;cursor:pointer;margin-left:8px;text-decoration:underline';
   let timer;
   let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function schedule() {
