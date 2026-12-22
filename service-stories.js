@@ -36,6 +36,14 @@ document.querySelector('.hero-service-strip')?.remove();
   else (document.querySelector('.hero-service-strip') || section).before(campaign);
   const cards = [...grid.querySelectorAll('figure'), ...section.querySelectorAll('.service-proof-grid figure')];
   const photo = dialog.querySelector('.service-story-photo');
+  const demo = cards[1].cloneNode(true);
+  demo.querySelector('figcaption').textContent = 'Echo Pop em ação';
+  cards.splice(2, 0, demo);
+  const player = document.createElement('iframe');
+  player.title = 'Echo Pop em ação | Amazon Alexa';
+  player.allow = 'fullscreen; encrypted-media; picture-in-picture';
+  player.referrerPolicy = 'strict-origin-when-cross-origin';
+  player.style.cssText = 'display:block;position:relative;width:100%;height:100%;min-height:220px;border:0;background:#100e0c';
   const video = dialog.querySelector('.service-story-video');
   const play = dialog.querySelector('.service-story-play');
   const title = document.getElementById('service-story-title');
@@ -57,7 +65,7 @@ document.querySelector('.hero-service-strip')?.remove();
   function schedule() {
     clearTimeout(timer);
     pause.textContent = paused ? 'Continuar' : 'Pausar';
-    if (!paused && index < slides.length && !document.hidden) {
+    if (!paused && index !== 2 && index <= slides.length && !document.hidden) {
       timer = setTimeout(() => { if (dialog.open) show(index + 1); }, 8000);
     }
   }
@@ -69,6 +77,7 @@ document.querySelector('.hero-service-strip')?.remove();
   function show(selected) {
     index = (selected + cards.length) % cards.length;
     const card = cards[index];
+    player.remove();
     const link = card.querySelector('a');
     const cover = card.querySelector('img');
     const isVideo = link.hasAttribute('data-story-video');
@@ -88,8 +97,16 @@ document.querySelector('.hero-service-strip')?.remove();
     }
     title.textContent = card.querySelector('figcaption').textContent;
     position.textContent = (index + 1) + ' de ' + cards.length;
-    if (index < slides.length) {
-      action.textContent = ['Conhecer a campanha','Consultar condições','Solicitar orçamento'][index];
+    if (card === demo) {
+      photo.hidden = true;
+      player.src = 'https://www.youtube-nocookie.com/embed/JTIO7rKxicI?playsinline=1&rel=0';
+      photo.after(player);
+      const external = action.cloneNode(false);
+      external.href = 'https://www.youtube.com/watch?v=JTIO7rKxicI';
+      external.textContent = 'Abrir no YouTube';
+      position.append(external);
+    } else if (index <= slides.length) {
+      action.textContent = ['Conhecer a campanha','Consultar condições','Solicitar orçamento'][index > 2 ? index - 1 : index];
       position.append(pause,action);
     }
     schedule();
@@ -116,6 +133,7 @@ document.querySelector('.hero-service-strip')?.remove();
   next.addEventListener('click', () => show(index + 1));
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
+    player.remove();
     clearTimeout(timer);
     video.pause();
     opener?.focus();
