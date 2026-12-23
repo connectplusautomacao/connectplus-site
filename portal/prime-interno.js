@@ -19,11 +19,13 @@ launch.append(photo());launch.setAttribute('aria-label','Abrir assistente Aura')
 assistant.append(pop,launch);dash.append(assistant)
 function name(n){let s=field(n,'title').split('·')[1]?.trim().split(/\s+/)[0];return s&&/^\p{L}+$/u.test(s)?', '+s[0].toUpperCase()+s.slice(1).toLowerCase():''}
 function toggle(open){
+ if(open)news.hidden=true;
  pop.hidden=!open;launch.setAttribute('aria-expanded',String(open));choice.replaceChildren();msg.textContent=''
  if(!open)return
  let n=active(),code=field(n,'code'),status=field(n,'status'),next=field(n,'nextStep'),total=n?.querySelector('.proposal-total')?.textContent
  msg.textContent='Olá'+name(n)+'! Sou a Aura. '+(n?code+' · '+status+'. Como posso ajudar?':'Como posso ajudar?')
  const add=(label,f)=>choice.append(btn(label,f))
+ if(unread().length)add('Ver novidades ('+unread().length+')',openNews)
  if(n){
  add('Andamento',()=>msg.textContent=code+' · '+status+' · '+field(n,'progress')+'. '+next)
  add('Minha proposta',()=>msg.textContent=total||'Consulte as condições disponíveis em Propostas e pagamentos.')
@@ -67,7 +69,52 @@ function show(i,move=true){
  if(move){window.scrollTo(0,0);nav.children[i].scrollIntoView({block:'nearest',inline:'nearest'})}
 }
 new MutationObserver(()=>show(page,false)).observe(list,{childList:true})
-new MutationObserver(()=>{if(dash.classList.contains('hidden')){id='';page=0;toggle(false);cards.replaceChildren();sel.replaceChildren();hero.hidden=true}}).observe(dash,{attributes:true,attributeFilter:['class']})
+new MutationObserver(()=>{if(dash.classList.contains('hidden')){id='';page=0;news.hidden=true;toggle(false);cards.replaceChildren();sel.replaceChildren();hero.hidden=true}}).observe(dash,{attributes:true,attributeFilter:['class']})
 get('updateNoticeView').addEventListener('click',()=>{id=String(pendingNotificationNotices[0]?.projectId||id);show(0,false)},true)
-show(0,false);dash.classList.add('prime')
+const badge=el('span','aura-count'),news=el('aside','aura-news'),textNews=el('p',''),goNews=btn('Ver novidade →',openNews),closeNews=btn('×',()=>news.hidden=true)
+closeNews.setAttribute('aria-label','Fechar aviso sem marcar como lido')
+news.setAttribute('aria-live','polite')
+news.append(el('strong','','Aura · Connect Plus'),closeNews,textNews,goNews)
+assistant.prepend(news);launch.append(badge)
+function unread(){return projects().flatMap(node=>Array.from(node.querySelectorAll('.notification-event-new'),event=>({node,event})))}
+function syncNews(auto=false){
+ const items=unread(),first=items[0],count=items.length
+ badge.hidden=!count;badge.textContent=count>99?'99+':String(count)
+ launch.setAttribute('aria-label','Assistente Aura'+(count?', '+count+' novidades':''))
+ news.hidden=!count||!auto||!pop.hidden
+ if(!first){textNews.textContent='';return}
+ const {node,event}=first
+ const title=event.auraTitle||'Nova atualização'
+ textNews.textContent='Olá'+name(node)+'! '+title+' · Projeto '+field(node,'code')
+ goNews.textContent=({documents:'Ver documento',support:'Ver atendimento',project:'Ver atualização'}[event.dataset.kind]||'Ver novidade')+' →'
+}
+function openNews(){
+ const first=unread()[0];if(!first)return
+ const {node,event}=first
+ id=node.dataset.projectId
+ const kind=event.dataset.kind
+ show(kind==='documents'?3:kind==='project'?2:0)
+ if(kind==='support')node.querySelector('[data-filter="support"]')?.click()
+ event.tabIndex=-1;event.focus({preventScroll:true});event.scrollIntoView({block:'center'})
+ const item=pendingNotificationNotices.find(x=>String(x.projectId)===id&&x.kind===kind)
+ const fp=event.auraFingerprint
+ if(!currentUser||!item?.fingerprints.includes(fp))return
+ const key=notificationSeenKey(currentUser.id,item.projectId,kind)
+ try{
+ const seen=new Set(JSON.parse(localStorage.getItem(key)||'[]'));seen.add(fp)
+ localStorage.setItem(key,JSON.stringify([...seen].slice(-100)))
+ }catch{}
+ item.fingerprints=item.fingerprints.filter(x=>x!==fp)
+ pendingNotificationNotices=pendingNotificationNotices.filter(x=>x.fingerprints.length)
+ event.classList.remove('notification-event-new');event.querySelector('.notification-new-badge')?.remove()
+ const left=node.querySelectorAll('.notification-event-new').length
+ const sum=node.querySelector('.notification-summary')
+ sum.querySelector('strong').textContent=left?'Novidades restantes: '+left:'Acompanhe tudo por aqui'
+ sum.querySelector('p').textContent=left?'Consulte os avisos marcados como novos.':'Veja o andamento, os documentos e o histórico de suporte.'
+ syncNews()
+}
+window.addEventListener('aura-ready',()=>syncNews(true))
+new MutationObserver(()=>{if(!projects().length)syncNews()}).observe(list,{childList:true})
+
+syncNews();show(0,false);dash.classList.add('prime')
 })();

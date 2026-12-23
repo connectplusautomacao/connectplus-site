@@ -252,7 +252,7 @@ function renderNotificationCenter(projectNode, updates, documents, supportReques
   for (const item of items) {
     const event = document.createElement('article');
     event.className = 'notification-event';
-    event.dataset.kind = item.kind;
+    event.dataset.kind = item.kind;event.auraFingerprint=item.fingerprint;event.auraTitle=item.title;
     const isNew = unseen.has(`${item.kind}:${item.fingerprint}`);
     if (isNew) event.classList.add('notification-event-new');
     const icon = document.createElement('span');
@@ -685,7 +685,7 @@ async function loadProjects(user) {
     if (acknowledgementResult.error) throw acknowledgementResult.error;
     renderProject(project, projectUpdates, projectDocuments, unseenEvents, supportError ? null : requests, acknowledgementResult.data || []);
   }
-  showUpdateNotice();
+  if(dashboard.classList.contains('prime')){ $('updateNotice').classList.add('hidden'); window.dispatchEvent(new Event('aura-ready')); }else showUpdateNotice();
 }
 
 function showError(message) {
