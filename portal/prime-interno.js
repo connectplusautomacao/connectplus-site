@@ -1,5 +1,5 @@
 (()=>{
-const get=id=>document.getElementById(id),dash=get('dashboard'),list=get('projectList'),tabs=['Visão geral','Meus projetos','Diário da obra','Documentos','Propostas e pagamentos','Suporte']
+const get=id=>document.getElementById(id),dash=get('dashboard'),list=get('projectList'),tabs=['Visão geral','Meus projetos','Diário da obra','Documentos','Proposta comercial','Suporte']
 const el=(tag,cls,t)=>{let n=document.createElement(tag);n.className=cls;if(t)n.textContent=t;return n},btn=(txt,f)=>{let b=el('button','pbtn',txt);b.type='button';b.onclick=f;return b}
 let bar=el('div','pbar'),nav=el('nav','pnav'),hero=el('div','phero'),pick=el('div','ppick'),sel=el('select','psel'),cards=el('div','pcards'),assistant=el('div','passistant'),pop=el('section','ppop'),launch=btn('',()=>toggle(pop.hidden)),msg=el('p',''),choice=el('div','pchoices'),id='',page=0
 const projects=()=>Array.from(list.querySelectorAll('.project')),active=()=>projects().find(n=>n.dataset.projectId===id),field=(n,k)=>n?.querySelector('[data-field="'+k+'"]')?.textContent||''
@@ -10,7 +10,7 @@ hero.innerHTML='<small>PORTAL DO CLIENTE</small><h1></h1><p></p>'
 hero.append(btn('Ver proposta  →',()=>show(4)))
 sel.setAttribute('aria-label','Selecionar projeto');sel.onchange=()=>{id=sel.value;show(page)}
 pick.append(el('h2','','Seu projeto'),sel)
-tabs.forEach((t,i)=>nav.append(btn(t,()=>show(i))))
+;[0,4,1,2,3,5].forEach(i=>nav.append(btn(tabs[i],()=>show(i))))
 nav.setAttribute('aria-label','Áreas do portal')
 dash.prepend(bar,hero);list.before(pick,cards)
 let heading=el('div','pheading');heading.append(photo(),el('strong','','Aura · Connect Plus'),btn('Fechar',()=>toggle(false)))
@@ -28,7 +28,7 @@ function toggle(open){
  if(unread().length)add('Ver novidades ('+unread().length+')',openNews)
  if(n){
  add('Andamento',()=>msg.textContent=code+' · '+status+' · '+field(n,'progress')+'. '+next)
- add('Minha proposta',()=>msg.textContent=total||'Consulte as condições disponíveis em Propostas e pagamentos.')
+ add('Minha proposta',()=>msg.textContent=total||'Consulte as condições disponíveis em Proposta comercial.')
  add('Abrir proposta',()=>show(4));add('Documentos',()=>show(3))
  add('Suporte técnico',()=>show(5));add('Falar com a equipe',()=>{show(5);n.querySelector('select')?.focus()})
  }
@@ -40,7 +40,7 @@ assistant.onkeydown=e=>{if(e.key==='Escape'){toggle(false);launch.focus()}}
 function show(i,move=true){
  page=i;toggle(false);let rows=projects(),n=active()||rows[0];id=n?.dataset.projectId||''
  dash.dataset.view=i
- Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
+ Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',String([0,4,1,2,3,5][j]===i)))
  hero.hidden=i!==0||!n;cards.hidden=i!==1;pick.hidden=i===1||!n
  pick.firstChild.textContent=i?tabs[i]:'Seu projeto'
  sel.replaceChildren();cards.replaceChildren()

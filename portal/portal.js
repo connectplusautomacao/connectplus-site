@@ -391,8 +391,8 @@ function renderProject(project, updates, documents, unseenEvents = [], supportRe
     if (Number.isFinite(Number(proposal.total))) {
       const total = document.createElement('p');
       total.className = 'proposal-total';
-      total.textContent='Total aprovado';const amount=document.createElement('strong');amount.textContent=formatCurrency(proposal.total);total.append(amount);
-      details.append(total);
+      total.textContent=proposal.decision&&proposal.decision!=='approved'?'Total da proposta':'Total aprovado';const amount=document.createElement('strong');amount.textContent=formatCurrency(proposal.total);total.append(amount);
+      details.append(total);primeDecision(details,proposal);
     }
   }
 
@@ -877,3 +877,61 @@ init().catch(() => {
   configWarning.classList.remove('hidden');
   setMessage('loginMessage', 'Não foi possível iniciar o portal. Tente novamente mais tarde.', true);
 });
+
+const primeTerms=['ESCOPO E VALORES: esta proposta discrimina os serviços, materiais, quantidades, preços, prazo e forma de pagamento informados. Alterações ou itens fora do escopo dependem de aprovação prévia por escrito do cliente e podem ajustar valor e prazo.','GARANTIA: a mão de obra tem garantia total de 12 meses, contados da conclusão e aceite dos serviços: 90 dias de garantia legal mais 9 meses de garantia contratual complementar. Os equipamentos fornecidos têm garantia de 12 meses, contados da entrega ou instalação registrada. As garantias não reduzem direitos legais aplicáveis nem eventual garantia mais ampla do fabricante.','EXECUÇÃO: o início e o prazo dependem da aprovação, disponibilidade dos equipamentos, acesso ao local e condições técnicas verificadas. Serviços adicionais só serão executados após autorização do cliente.','ACEITE: a assinatura confirma a concordância com o escopo, valores, prazo, pagamento e garantias descritos. As partes recebem uma via deste documento.'];
+function primeBook(p){
+ const win=window.open('','_blank')
+ if(!win)return alert('Permita abrir a apresentação em uma nova guia.')
+ const e=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+ const br=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
+ const rows=p.items||[], url=new URL('../',location.href).href
+ const sheet=(title,body,photo='')=>'<section style="'+(photo?'background:linear-gradient(90deg,#100d09ef,#120f0833),url('+url+photo+') center/cover;color:white':'')+'"><small>CONNECT PLUS &nbsp; / &nbsp; '+e(p.code)+'</small><h1>'+title+'</h1>'+body+'</section>'
+ const d=win.document
+ d.write('<!doctype html><meta charset=utf-8><title>Proposta '+e(p.code)+'</title><style>@page{size:A4 landscape;margin:0}*{box-sizing:border-box;print-color-adjust:exact}body{background:#29241f;margin:0;color:#241d16;font:16px/1.45 Arial}section{margin:18px auto;padding:6%;background:#faf8f3;width:min(100%,1100px);min-height:min(70vw,760px);break-before:page;overflow-wrap:anywhere}section:first-of-type{break-before:auto}h1,h2{font:normal clamp(29px,4vw,56px) Georgia}h2{font-size:26px;color:#916634}small{letter-spacing:2px;color:#bd904d;font-weight:bold}td,th{border-bottom:1px solid #cfb993;padding:12px;text-align:right}td:first-child,th:first-child{text-align:left}table{width:100%;border-collapse:collapse}tr,p{break-inside:avoid}button{padding:14px;background:#edcb93;border:none;cursor:pointer;position:sticky;top:0}img{max-width:55%}@media print{button{display:none}section{margin:0;padding:16mm;width:297mm;min-height:209mm;font-size:15px}h1{font-size:37px}td{padding:8px}}@media(max-width:620px){td,th{padding:4px;font-size:12px}}</style><button onclick="window.print()">Imprimir / Salvar como PDF</button>'+
+ sheet('Proposta comercial','<img width=220 src="'+url+'ConnectPlus_Logo_Horizontal_Site.png"><h1>'+e(p.client)+'</h1><p>'+e(p.date)+' · '+e(p.approvedAt?'Aprovada em '+p.approvedAt:'Para análise')+'</p>','connectplus-hero-elegancia-2026.webp')+
+ sheet('A experiência Connect Plus','<p style="max-width:52%;font:italic 24px Georgia">“Nós não instalamos tecnologia. Nós projetamos a forma como você viverá nos próximos anos.”</p><p style="max-width:52%">'+e(p.summary)+'</p>','service-iluminacao-premium-2026.webp')+
+ sheet('Soluções selecionadas',rows.map(i=>'<p style="display:flex;align-items:center;gap:20px">'+(/^instala/i.test(i.description)?'<img width=100 src="'+url+'portal/instalacao.webp">':/^interruptor inteligente/i.test(i.description)?'<img width=100 src="'+url+'portal/interruptor.webp">':'')+e(i.quantity)+' × '+e(i.description)+'</p>').join(''))+
+ sheet('Investimento','<table><tr><th>Descrição<th>Qtd.<th>Unitário<th>Subtotal</tr>'+rows.map(i=>'<tr><td>'+e(i.description)+'<td>'+e(i.quantity)+'<td>'+br(i.unitPrice)+'<td>'+br(i.total)+'</tr>').join('')+'</table><h2>Total • '+br(p.total)+'</h2>Prazo: '+e(p.deadline)+' • Pagamento: '+e(p.payment)+' • Validade: '+e(p.validity))+
+ sheet('Da aprovação à entrega','<p>01 &nbsp; Planejamento e definição das datas</p><p>02 &nbsp; Execução dos serviços contratados</p><p>03 &nbsp; Testes e orientação de uso</p><p><a style="color:#edcb93" href="'+url+'portal/">Acompanhe seu projeto no Portal do Cliente →</a></p>','connectplus-hero-elegancia-2026.webp')+
+ sheet('Garantia e aceite',primeTerms.map(t=>'<p>'+e(t)+'</p>').join('')+'<p>'+e(p.decidedAt?'Resposta registrada em '+new Date(p.decidedAt).toLocaleString('pt-BR'):'')+'</p><hr>Connect Plus • Salvador, BA • CNPJ 69.906.688/0001-70<br>(71) 99334-2920 • connectplusautomacao26@gmail.com'))
+ d.close();win.opener=null
+}
+
+function primeDecision(details,p){
+ const section=details.closest('.client-proposal')
+ const names={approved:'Proposta aprovada',pending:'Aguardando aprovação',revision:'Alteração solicitada',declined:'Proposta recusada'}
+ const make=(tag,text,parent=details)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+ const action=(text,f,parent)=>{const b=make('button',text,parent);b.type='button';b.className='button';b.style.cssText='margin:6px 6px 6px 0;background:#252119;color:#ffe1a5';b.onclick=f;return b}
+ const heading=section.querySelector('h3')
+ heading.textContent=names[p.decision]||'Proposta aprovada'
+ if(p.expiresOn)make('p','Válida até '+p.expiresOn.split('-').reverse().join('/'))
+ if(!p.decision||['approved','pending'].includes(p.decision))action('Apresentação Prime · Salvar PDF',()=>primeBook(p))
+ if(p.decision!=='pending')return
+ if(p.expiresOn<new Date().toLocaleDateString('sv-SE',{timeZone:'America/Bahia'})){heading.textContent='Validade encerrada. Solicite uma nova proposta.';return}
+ const bar=make('div','')
+ for(const [choice,label] of [['approved','Aprovar proposta'],['revision','Solicitar alteração'],['declined','Recusar proposta']])action(label,()=>{
+ const dlg=make('dialog','',document.body);dlg.style.cssText='width:min(620px,94vw);max-height:88vh;border:none;border-radius:18px;background:#fbf8f2;color:#241f17;padding:26px'
+ dlg.onclose=()=>dlg.remove()
+ make('h2',label,dlg);make('p',p.code+' • '+formatCurrency(p.total)+' • '+p.payment+' • Prazo: '+p.deadline,dlg)
+ let agree,reason
+ if(choice==='approved'){
+ primeTerms.forEach(t=>make('p',t,dlg))
+ const l=make('label','',dlg);agree=make('input','',l);agree.type='checkbox';agree.style.width='auto';l.append(' Li e concordo com as condições desta proposta comercial.')
+ }else{reason=make('textarea','',dlg);reason.placeholder=choice==='revision'?'Descreva a alteração desejada':'Motivo (opcional)';reason.maxLength=800;reason.style.width='100%'}
+ const err=make('p','',dlg);err.role='alert'
+ const ok=action(choice==='approved'?'Confirmar aprovação':choice==='declined'?'Confirmar recusa':'Enviar solicitação',async()=>{
+ if(agree&&!agree.checked){err.textContent='Confirme a leitura dos termos.';return}
+ if(choice==='revision'&&reason.value.trim().length<3){err.textContent='Descreva a alteração desejada.';return}
+ ok.disabled=cancel.disabled=true
+ try{
+ const {error,data}=await client.rpc('cp_prime_decide',{rev:p.primeRevision,choice,terms:!!agree?.checked,commentary:reason?.value.trim()||''})
+ if(error||!data)throw error
+ p.decision=choice;p.decidedAt=data;heading.textContent=names[choice];bar.replaceChildren()
+ if(choice==='approved'){p.approvedAt=new Date(data).toLocaleDateString('pt-BR',{timeZone:'America/Bahia'});details.querySelector('.proposal-total').firstChild.nodeValue='Total aprovado';make('p','Aura • Sua proposta foi aprovada. A equipe vai combinar os próximos passos.',bar)}
+ else{details.querySelector('button')?.remove();make('p','Sua resposta foi registrada para a equipe.',bar)}
+ dlg.close()
+ }catch{err.textContent='Não foi possível confirmar. Atualize o portal para verificar o status antes de tentar novamente.';ok.disabled=cancel.disabled=false}
+ },dlg)
+ const cancel=action('Cancelar',()=>dlg.close(),dlg);dlg.oncancel=e=>{if(ok.disabled)e.preventDefault()};dlg.showModal()
+ },bar)
+}
