@@ -379,7 +379,7 @@ async function releaseProposal(id) {
     document.getElementById('qEmail')?.focus();
     return;
   }
-  if (!saved.q.approvedAt) {
+  if(saved.q.prime)return alert('Consulte esta versão na aba Proposta comercial.');if (!saved.q.approvedAt) {
     const accepted = confirm(`Confirme que ${saved.q.client || 'o cliente'} já aprovou a proposta ${saved.id} e que esta versão pode ser compartilhada no portal.`);
     if (!accepted) return;
     saved.q.approvedAt = new Date().toLocaleDateString('pt-BR');
@@ -873,3 +873,103 @@ if (document.readyState === 'loading') {
     if (window.__CP_MEMBER_ROLE) setPortalRole(window.__CP_MEMBER_ROLE);
   }, { once: true });
 }
+
+const primeTerms=['ESCOPO E VALORES: esta proposta discrimina os serviços, materiais, quantidades, preços, prazo e forma de pagamento informados. Alterações ou itens fora do escopo dependem de aprovação prévia por escrito do cliente e podem ajustar valor e prazo.','GARANTIA: a mão de obra tem garantia total de 12 meses, contados da conclusão e aceite dos serviços: 90 dias de garantia legal mais 9 meses de garantia contratual complementar. Os equipamentos fornecidos têm garantia de 12 meses, contados da entrega ou instalação registrada. As garantias não reduzem direitos legais aplicáveis nem eventual garantia mais ampla do fabricante.','EXECUÇÃO: o início e o prazo dependem da aprovação, disponibilidade dos equipamentos, acesso ao local e condições técnicas verificadas. Serviços adicionais só serão executados após autorização do cliente.','ACEITE: a assinatura confirma a concordância com o escopo, valores, prazo, pagamento e garantias descritos. As partes recebem uma via deste documento.'];
+function primeBook(p){
+ const win=window.open('','_blank')
+ if(!win)return alert('Permita abrir a apresentação em uma nova guia.')
+ const e=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+ const br=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
+ const rows=p.items||[], url=new URL('../',location.href).href
+ const sheet=(title,body,photo='')=>'<section style="'+(photo?'background:linear-gradient(90deg,#100d09ef,#120f0833),url('+url+photo+') center/cover;color:white':'')+'"><small>CONNECT PLUS &nbsp; / &nbsp; '+e(p.code)+'</small><h1>'+title+'</h1>'+body+'</section>'
+ const d=win.document
+ d.write('<!doctype html><meta charset=utf-8><title>Proposta '+e(p.code)+'</title><style>@page{size:A4 landscape;margin:0}*{box-sizing:border-box;print-color-adjust:exact}body{background:#29241f;margin:0;color:#241d16;font:16px/1.45 Arial}section{margin:18px auto;padding:6%;background:#faf8f3;width:min(100%,1100px);min-height:min(70vw,760px);break-before:page;overflow-wrap:anywhere}section:first-of-type{break-before:auto}h1,h2{font:normal clamp(29px,4vw,56px) Georgia}h2{font-size:26px;color:#916634}small{letter-spacing:2px;color:#bd904d;font-weight:bold}td,th{border-bottom:1px solid #cfb993;padding:12px;text-align:right}td:first-child,th:first-child{text-align:left}table{width:100%;border-collapse:collapse}tr,p{break-inside:avoid}button{padding:14px;background:#edcb93;border:none;cursor:pointer;position:sticky;top:0}img{max-width:55%}@media print{button{display:none}section{margin:0;padding:16mm;width:297mm;min-height:209mm;font-size:15px}h1{font-size:37px}td{padding:8px}}@media(max-width:620px){td,th{padding:4px;font-size:12px}}</style><button onclick="window.print()">Imprimir / Salvar como PDF</button>'+
+ sheet('Proposta comercial','<img width=220 src="'+url+'ConnectPlus_Logo_Horizontal_Site.png"><h1>'+e(p.client)+'</h1><p>'+e(p.date)+' · '+e(p.approvedAt?'Aprovada em '+p.approvedAt:'Para análise')+'</p>','connectplus-hero-elegancia-2026.webp')+
+ sheet('A experiência Connect Plus','<p style="max-width:52%;font:italic 24px Georgia">“Nós não instalamos tecnologia. Nós projetamos a forma como você viverá nos próximos anos.”</p><p style="max-width:52%">'+e(p.summary)+'</p>','service-iluminacao-premium-2026.webp')+
+ sheet('Soluções selecionadas',rows.map(i=>'<p style="display:flex;align-items:center;gap:20px">'+(/^instala/i.test(i.description)?'<img width=100 src="'+url+'portal/instalacao.webp">':/^interruptor inteligente/i.test(i.description)?'<img width=100 src="'+url+'portal/interruptor.webp">':'')+e(i.quantity)+' × '+e(i.description)+'</p>').join(''))+
+ sheet('Investimento','<table><tr><th>Descrição<th>Qtd.<th>Unitário<th>Subtotal</tr>'+rows.map(i=>'<tr><td>'+e(i.description)+'<td>'+e(i.quantity)+'<td>'+br(i.unitPrice)+'<td>'+br(i.total)+'</tr>').join('')+'</table><h2>Total • '+br(p.total)+'</h2>Prazo: '+e(p.deadline)+' • Pagamento: '+e(p.payment)+' • Validade: '+e(p.validity))+
+ sheet('Da aprovação à entrega','<p>01 &nbsp; Planejamento e definição das datas</p><p>02 &nbsp; Execução dos serviços contratados</p><p>03 &nbsp; Testes e orientação de uso</p><p><a style="color:#edcb93" href="'+url+'portal/">Acompanhe seu projeto no Portal do Cliente →</a></p>','connectplus-hero-elegancia-2026.webp')+
+ sheet('Garantia e aceite',primeTerms.map(t=>'<p>'+e(t)+'</p>').join('')+'<p>'+e(p.decidedAt?'Resposta registrada em '+new Date(p.decidedAt).toLocaleString('pt-BR'):'')+'</p><hr>Connect Plus • Salvador, BA • CNPJ 69.906.688/0001-70<br>(71) 99334-2920 • connectplusautomacao26@gmail.com'))
+ d.close();win.opener=null
+}
+
+;(()=>{
+const get=id=>document.getElementById(id),panel=get('commercialPanel')
+const status={pending:'Aguardando aprovação',approved:'Aprovada',revision:'Em revisão',declined:'Recusada',draft:'Orçamento',expired:'Vencida',sending:'Envio a conferir'}
+const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Bahia'})
+function state(q){return q.prime?.decision==='pending'&&q.prime.expiresOn<today()?'expired':q.prime?.decision||(q.approvedAt?'approved':'draft')}
+const allowed=()=>['owner','admin'].includes(document.body.dataset.role)
+const quotes=()=>window.__cpPortalBridge.getSavedQuotes()
+const buttons=(txt,fn,where)=>{let b=document.createElement('button');b.className='button ghost';b.textContent=txt;b.onclick=fn;where.append(b);return b}
+panel.innerHTML='<div class="cHero"><small>CONNECT PLUS &nbsp; / &nbsp; COMERCIAL</small><h1>Proposta comercial</h1></div><div id="cStats"></div><div class="card"><h2>Histórico de propostas</h2><div class="cTools"><input id="cQuery" placeholder="Cliente ou proposta"><select id="cFilter"><option value="">Todos os status</option></select><button class="button ghost" id="cReload">Atualizar</button></div><p id="cMessage" role="status"></p><div id="cRows"></div></div>'
+for(const [k,v] of Object.entries(status))get('cFilter').add(new Option(v,k))
+function newForm(row){
+ if(!confirm('Abrir um novo orçamento? Salve antes qualquer edição em andamento.'))return
+ db.quote=defaultQuote()
+ if(row){for(let k of ['client','email','phone','address','document','summary','payment','deadline','validity','items'])db.quote[k]=structuredClone(row.q[k]??db.quote[k])}
+ fillQuoteForm();setTab('quote')
+}
+buttons('＋ Nova proposta',()=>newForm(),panel.firstChild)
+buttons('Importar orçamento',()=>{get('cFilter').value='draft';get('cQuery').value='';draw();get('cMessage').textContent='Escolha um orçamento salvo para conferir e enviar.';get('cQuery').focus()},panel.firstChild)
+function draw(){
+ if(!allowed())return
+ let all=quotes(),amount=r=>financeQuoteSale(r)||0,group=k=>all.filter(r=>state(r.q)===k),sent=all.filter(r=>!['draft','sending'].includes(state(r.q))).length,approved=group('approved').length
+ get('cStats').innerHTML=[['Em negociação',money([...group('pending'),...group('revision')].reduce((a,b)=>a+amount(b),0))],['Enviadas',sent],['Aguardando',group('pending').length],['Aprovadas',approved],['Recusadas',group('declined').length],['Conversão',sent?Math.round(100*approved/sent)+'%':'—']].map(([s,v])=>'<div>'+s+'<strong>'+v+'</strong></div>').join('')
+ const list=get('cRows');list.replaceChildren()
+ for(let row of all){
+ let {q,id}=row,k=state(q)
+ if((get('cFilter').value&&get('cFilter').value!==k)||!(id+' '+q.client).toLowerCase().includes(get('cQuery').value.trim().toLowerCase()))continue
+ const line=document.createElement('div');line.className='cLine';list.append(line)
+ for(let v of [id,q.client,money(amount(row)),status[k],q.prime?.expiresOn?'Até '+q.prime.expiresOn.split('-').reverse().join('/'):q.validity]){let n=document.createElement('span');n.textContent=v;line.append(n)}
+ const tools=document.createElement('div');line.append(tools)
+ if(k==='draft')buttons('Editar',()=>{db.quote=structuredClone(q);fillQuoteForm();setTab('quote')},tools)
+ buttons('Ver proposta',()=>primeBook({...proposalSnapshot(row),decidedAt:q.prime?.decidedAt}),tools)
+ buttons('Duplicar',()=>newForm(row),tools)
+ if(k==='draft'&&!q.portal)buttons('Enviar para análise',async e=>{
+ const snap=proposalSnapshot(row),days=/^(\d{1,3})(?:\s*dias?)?$/i.exec(snap.validity.trim()),date=new Date(snap.date+'T12:00:00Z'),email=q.email?.trim().toLowerCase()
+ if(!days||!Number(days[1])||!Number.isFinite(+date)||!/^\S+@\S+\.\S+$/.test(email)||!q.client||!(snap.total>0)||snap.items.some(x=>x.quantity<=0||x.unitPrice<0)||amount(row)!==snap.total)return alert('Confira cliente, e-mail, valores, data e validade em dias.')
+ date.setUTCDate(date.getUTCDate()+Number(days[1]));let expiresOn=date.toISOString().slice(0,10)
+ if(expiresOn<today())return alert('Validade encerrada. Atualize o orçamento.')
+ if(!confirm('Liberar '+id+' • '+money(snap.total)+' para '+email+'? O primeiro acesso pode gerar convite por e-mail.'))return
+ let current=db.savedQuotes.find(x=>x.id===id)
+ if(!current||current.q.prime||quoteApprovalFingerprint(current.q)!==quoteApprovalFingerprint(q))return alert('Atualize a lista antes de enviar.')
+ e.target.disabled=true
+ let prime={primeRevision:crypto.randomUUID(),lookupId:crypto.randomUUID(),decision:'sending',expiresOn}
+ current.q.prime=prime;persist();draw()
+ try{
+ const result=await callFunction({action:'provision',email,code:id,proposal:{...snap,...prime,approvedAt:null,decision:'pending'}})
+ current.q.portal={projectId:result.projectId,email,releasedAt:new Date().toISOString()}
+ prime.decision='pending';persist();renderSaved();draw();get('cMessage').textContent='Proposta enviada para análise.'
+ }catch{get('cMessage').textContent='Envio sem confirmação. Atualize o status antes de duplicar ou reenviar.'}
+ },tools)
+ }
+ if(!list.children.length)list.textContent='Nenhum orçamento encontrado.'
+ get('primeReceivable').textContent='Propostas aprovadas no portal • '+money(group('approved').filter(r=>r.q.prime).reduce((a,r)=>a+amount(r),0))+' em contratos, antes de descontar pagamentos.'
+}
+async function refresh(){
+ if(!allowed())return
+ draw();let keys=quotes().filter(r=>['pending','sending'].includes(r.q.prime?.decision)).map(r=>r.q.prime.lookupId)
+ if(!keys.length)return
+ try{
+ const res=await fetch(portalUrl+'/rest/v1/rpc/cp_prime_status',{method:'POST',headers:{apikey:portalKey,'Content-Type':'application/json'},body:JSON.stringify({keys})})
+ if(!res.ok)throw Error()
+ let results=await res.json(),changed=false
+ if(!allowed())return
+ for(let {q,id} of db.savedQuotes){
+ const p=q.prime,r=p&&results.find(v=>v.revision===p.primeRevision)
+ if(!r||r.decision===p.decision||!['pending','sending'].includes(p.decision))continue
+ p.decision=r.decision;p.decidedAt=r.decided_at;changed=true
+ if(r.decision==='approved'){
+ q.approvedAt=new Date(r.decided_at).toLocaleDateString('pt-BR',{timeZone:'America/Bahia'});q.approvedFingerprint=quoteApprovalFingerprint(q)
+ let f=financeRecord(id);if(f.status===financeStatuses[0])f.status='Aprovado'
+ }else if(r.decision==='declined'&&financeRecord(id).status===financeStatuses[0])financeRecord(id).status='Perdido'
+ }
+ if(changed){persist();renderSaved();renderFinance();draw()}
+ get('cMessage').textContent='Consulta realizada às '+new Date().toLocaleTimeString('pt-BR')
+ }catch{get('cMessage').textContent='Sem sincronização. Exibindo o último status salvo.'}
+}
+get('navCommercial').onclick=()=>{if(allowed()){setTab('commercial');refresh()}}
+get('navFinance').addEventListener('click',refresh)
+get('cQuery').oninput=draw;get('cFilter').onchange=draw;get('cReload').onclick=refresh
+setInterval(()=>{if(!document.hidden&&allowed())refresh()},60000)
+})()
