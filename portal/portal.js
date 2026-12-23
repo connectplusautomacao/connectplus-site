@@ -342,19 +342,55 @@ function renderProject(project, updates, documents, unseenEvents = [], supportRe
     }
     details.append(meta);
     if (Array.isArray(proposal.items) && proposal.items.length) {
-      const list = document.createElement('div');
-      list.className = 'proposal-items';
-      for (const row of proposal.items) {
-        const item = document.createElement('p');
-        item.textContent = `${row.description} · ${row.quantity} × ${formatCurrency(row.unitPrice)} = ${formatCurrency(row.total)}`;
-        list.append(item);
+
+      const list=document.createElement('table')
+      list.className='cpitems'
+      list.setAttribute('aria-label','Itens da proposta')
+      const head=list.createTHead().insertRow()
+      for(const t of ['Descrição','Qtd.','Valor unitário','Subtotal']){
+        const h=document.createElement('th');h.scope='col';h.textContent=t;head.append(h)
+      }
+      const body=list.createTBody()
+      const rows=proposal.items.map(row=>{
+        const desc=String(row.description||'Item')
+        const norm=desc.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+        const service=/^(instalacao|mao de obra|configuracao|servico|montagem|manutencao)\b/.test(norm)
+        const device=/^interruptor(?:es)? inteligente/.test(norm)
+        const art=service&&norm.includes('instalacao')?'instalacao':device?'interruptor':''
+        return {row,desc,service,device,art}
+      })
+      for(const {row,desc,service,device,art} of rows.sort((a,b)=>Number(a.service)-Number(b.service))){
+        const tr=body.insertRow(),cell=tr.insertCell(),box=document.createElement('div'),label=document.createElement('div')
+        cell.append(box);box.className='cpdesc'
+        if(art){
+          const button=document.createElement('button'),image=new Image()
+          button.type='button';button.setAttribute('aria-label','Ampliar imagem de '+desc)
+          image.alt=service?'Ilustração de instalação':'Interruptor inteligente ilustrativo'
+          image.onerror=()=>button.remove();image.src=art+'.webp'
+          button.append(image);box.append(button)
+          button.onclick=()=>{
+            const dialog=document.createElement('dialog'),close=document.createElement('button'),caption=document.createElement('p')
+            dialog.className='cpzoom';caption.textContent=desc+' · Imagem ilustrativa';close.textContent='Fechar'
+            close.type='button';close.onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove()
+            dialog.append(image.cloneNode(),caption,close);document.body.append(dialog);dialog.showModal()
+          }
+        }
+        box.append(label)
+        if(service||device){
+          const tag=document.createElement('small');tag.textContent=service?'Mão de obra':'Equipamento';label.append(tag)
+        }
+        label.append(document.createTextNode(desc))
+        if(device){const note=document.createElement('em');note.textContent='Imagem ilustrativa';label.append(note)}
+        for(const [key,val] of [['Qtd.',row.quantity],['Valor unitário',formatCurrency(row.unitPrice)],['Subtotal',formatCurrency(row.total)]]){
+          const td=tr.insertCell();td.dataset.label=key;td.textContent=val
+        }
       }
       details.append(list);
     }
     if (Number.isFinite(Number(proposal.total))) {
       const total = document.createElement('p');
       total.className = 'proposal-total';
-      total.textContent = `Total aprovado: ${formatCurrency(proposal.total)}`;
+      total.textContent='Total aprovado';const amount=document.createElement('strong');amount.textContent=formatCurrency(proposal.total);total.append(amount);
       details.append(total);
     }
   }

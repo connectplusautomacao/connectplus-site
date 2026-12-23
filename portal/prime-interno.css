@@ -69,3 +69,34 @@ body:has(#dashboard.prime:not(.hidden))>.wrap{width:min(1150px,92%);padding:0;ma
 #dashboard.prime .aura-news strong{color:#f3d397;font:19px Georgia}
 #dashboard.prime .aura-news p{color:#fffaf0;margin:13px 0 18px;line-height:1.5;overflow-wrap:anywhere}
 #dashboard.prime .aura-news button:first-of-type{position:absolute;right:6px;top:3px;background:transparent;color:#fff;font-size:20px}
+#dashboard.prime .cpitems{width:100%;border-collapse:collapse;margin-top:20px;font-size:16px;color:#27221c}
+.cpitems :is(th,td){padding:13px 10px;text-align:right;white-space:nowrap}
+.cpitems :is(td,th):first-child{text-align:left;white-space:normal}
+.cpitems th{background:#f1ebdf;font:600 16px Georgia}
+.cpitems td{border-bottom:1px solid #dfd2be}
+.cpdesc{display:flex;align-items:center;gap:18px;font:21px/1.25 Georgia;overflow-wrap:anywhere}
+.cpdesc button{flex:none;width:135px;background:none;border:none;cursor:zoom-in;padding:0}
+.cpdesc img{display:block;width:100%;border-radius:8px}
+.cpdesc small{display:block;width:fit-content;background:#805a22;color:white;font:600 11px 'Segoe UI',sans-serif;letter-spacing:1.5px;text-transform:uppercase;padding:4px 10px;border-radius:5px;margin-bottom:6px}
+.cpdesc em{display:block;color:#785c38;font:italic 15px Georgia;margin-top:5px}
+#dashboard.prime .proposal-total{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#282723;color:white;font:24px Georgia;padding:18px 22px;margin:0;border-radius:0 0 12px 12px}
+#dashboard.prime .proposal-total strong{color:#efce95;font:600 28px Georgia}
+.cpzoom{border:none;border-radius:18px;text-align:center;background:#fcf9f4;max-width:90vw;padding:20px}
+.cpzoom img{width:min(340px,75vw)}
+.cpzoom button{background:#29261f;color:white;padding:10px 22px;border:0;border-radius:9px;cursor:pointer}
+.cpzoom::backdrop{background:#110e0abc}
+@media(max-width:850px){
+.cpitems thead{display:none}.cpitems,.cpitems tbody{display:block}
+.cpitems tr{display:grid;grid-template-columns:auto 1fr 1fr;margin-top:12px}
+.cpitems td:first-child{grid-column:1/-1;border:0}
+.cpitems td{font-size:13px;padding:8px 2px;white-space:normal}
+.cpitems td:not(:first-child):before{content:attr(data-label);display:block;font-size:11px;color:#685531}
+.cpdesc{font-size:17px;gap:9px}.cpdesc button{width:26%}.cpdesc small{letter-spacing:.5px;font-size:10px}
+#dashboard.prime .proposal-total{font-size:16px;padding:14px 9px;flex-wrap:wrap}
+#dashboard.prime .proposal-total strong{font-size:19px}
+}
+@media(max-width:780px){
+#dashboard.prime[data-view="4"] .proposal-total{padding-right:54px;align-items:flex-start;flex-direction:column}
+#dashboard.prime[data-view="4"] .passistant>button img{width:44px;height:44px}
+#dashboard.prime[data-view="4"] .client-proposal{padding:12px 9px 68px}
+}
