@@ -310,6 +310,7 @@ function addEmpty(container, message) {
   container.append(box);
 }
 
+const materialNames={"interruptor inteligente":0,"hub zigbee":1,"tomada ou plugue inteligente":2,"controle ir universal":3,"trilho de cortina motorizada":4,"alexa echo dot":5,"painel central":6,"fechadura inteligente":7,"caixa de som embutida":8,"amplificador ou receiver":9,"camera wi fi":10,"sensor inteligente":11,"echo show":12,"modulo para portao de garagem":13,"access point wi fi":14,"roteador wi fi sistema mesh":15,"fita led inteligente":16,"fonte para fita led":17,"modulo rele inteligente":18,"dimmer inteligente":19,"motor para cortina ou persiana":20,"cabo de rede cat5e cat6":21,"conectores e acessorios rj45":22,"materiais eletricos de instalacao":23};
 function renderProject(project, updates, documents, unseenEvents = [], supportRequests = [], acknowledgements = []) {
   const node = $('projectTemplate').content.firstElementChild.cloneNode(true);
   node.dataset.projectId = String(project.id);
@@ -355,8 +356,8 @@ function renderProject(project, updates, documents, unseenEvents = [], supportRe
         const desc=String(row.description||'Item')
         const norm=desc.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
         const service=/^(instalacao|mao de obra|configuracao|servico|montagem|manutencao)\b/.test(norm)
-        const device=/^interruptor(?:es)? inteligente/.test(norm)
-        const art=service&&norm.includes('instalacao')?'instalacao':device?'interruptor':''
+        const key=norm.replace(/[^a-z0-9]+/g,' ').trim();const idx=Object.hasOwn(materialNames,key)?materialNames[key]:-1;const device=idx>=0||/^interruptor(?:es)? inteligente/.test(norm)
+        const art=service&&norm.includes('instalacao')?'instalacao':idx>0?'material-'+idx:device?'interruptor':''
         return {row,desc,service,device,art}
       })
       for(const {row,desc,service,device,art} of rows.sort((a,b)=>Number(a.service)-Number(b.service))){
@@ -365,8 +366,8 @@ function renderProject(project, updates, documents, unseenEvents = [], supportRe
         if(art){
           const button=document.createElement('button'),image=new Image()
           button.type='button';button.setAttribute('aria-label','Ampliar imagem de '+desc)
-          image.alt=service?'Ilustração de instalação':'Interruptor inteligente ilustrativo'
-          image.onerror=()=>button.remove();image.src=art+'.webp'
+          image.alt=service?'Ilustração de instalação':desc+' · Imagem ilustrativa'
+          image.onerror=()=>button.remove();image.src=art.startsWith('material-')?window.primeMaterials[Number(art.slice(9))]:art+'.webp'
           button.append(image);box.append(button)
           button.onclick=()=>{
             const dialog=document.createElement('dialog'),close=document.createElement('button'),caption=document.createElement('p')
@@ -377,7 +378,7 @@ function renderProject(project, updates, documents, unseenEvents = [], supportRe
         }
         box.append(label)
         if(service||device){
-          const tag=document.createElement('small');tag.textContent=service?'Mão de obra':'Equipamento';label.append(tag)
+          const tag=document.createElement('small');tag.textContent=service?'Mão de obra':/^(cabo |conectores |materiais )/.test(desc.toLowerCase())?'Material':'Equipamento';label.append(tag)
         }
         label.append(document.createTextNode(desc))
         if(device){const note=document.createElement('em');note.textContent='Imagem ilustrativa';label.append(note)}
