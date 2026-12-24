@@ -393,7 +393,7 @@ function renderProject(project, updates, documents, unseenEvents = [], supportRe
       total.className = 'proposal-total';
       total.textContent=proposal.decision&&proposal.decision!=='approved'?'Total da proposta':'Total aprovado';const amount=document.createElement('strong');amount.textContent=formatCurrency(proposal.total);total.append(amount);
       details.append(total);
-      for(const doc of documents.filter(x=>x.title==='Proposta · '+proposal.code+' · PDF com assinatura').sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)).slice(0,1))clientGov(details,doc,proposal.decision==='pending')
+      for(const doc of documents.filter(x=>x.title==='Proposta · '+proposal.code+' · PDF com assinatura').sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)).slice(0,1))clientGov(details,doc,false)
       primeDecision(details,proposal);
     }
   }
@@ -907,10 +907,27 @@ function primeDecision(details,p){
  const heading=section.querySelector('h3')
  heading.textContent=names[p.decision]||'Proposta aprovada'
  if(p.expiresOn)make('p','Válida até '+p.expiresOn.split('-').reverse().join('/'))
- if(!p.decision||['approved','pending'].includes(p.decision))action('Apresentação Prime · Salvar PDF',()=>primeBook(p))
+
+ const expired=p.decision==='pending'&&p.expiresOn<new Date().toLocaleDateString('sv-SE',{timeZone:'America/Bahia'})
+ if(expired)heading.textContent='Validade encerrada. Solicite uma nova proposta.'
+ if(expired||p.decision&&!['approved','pending'].includes(p.decision))return
+ const original=details.querySelector('[data-gov-original]')
+ const top=make('div','')
+ details.prepend(top)
+ top.style.cssText='background:#211e18;color:#fff8ea;border-radius:14px;padding:18px;margin:12px 0;line-height:1.5;grid-column:1/-1'
+ make('strong','Assinatura digital',top).style.cssText='color:#fff8ea;font:normal 23px Georgia'
+ const note=make('p',original?'Baixe o original abaixo. No GOV.BR, selecione esse mesmo PDF.':'Salve a proposta em PDF e selecione o arquivo no GOV.BR.',top)
+ note.style.cssText='color:#fff8ea;margin:8px 0;font-size:15px'
+ const sign=action('Assinar pelo GOV.BR ↗',()=>window.open('https://assinador.iti.br/','_blank','noopener,noreferrer'),top)
+ sign.style.cssText='display:inline-flex;background:#f1cf93;color:#201b13;padding:13px 18px;border:0;border-radius:10px;font-weight:bold;cursor:pointer;margin:5px 8px 5px 0'
+ if(original){original.querySelector('a[href*="assinador.iti.br"]')?.remove();top.append(original)}
+ else{
+ action('Salvar proposta em PDF',()=>primeBook(p),top)
+ action('Verificar no ITI ↗',()=>window.open('https://validar.iti.gov.br/','_blank','noopener,noreferrer'),top)
+ }
+ make('small','Envie a via assinada à equipe pelo canal combinado. Assinar no GOV.BR e aprovar no portal são etapas separadas.',top).style.cssText='display:block;color:#eadfce;margin-top:9px'
  if(p.decision!=='pending')return
- if(p.expiresOn<new Date().toLocaleDateString('sv-SE',{timeZone:'America/Bahia'})){heading.textContent='Validade encerrada. Solicite uma nova proposta.';return}
- const bar=make('div','');if(!details.querySelector('[data-gov-original]')){make('p','Para assinar, salve a apresentação em PDF e abra o GOV.BR. Baixe o arquivo assinado e envie à equipe pelo canal combinado. A aprovação no portal é separada.',bar);action('Assinar pelo GOV.BR ↗',()=>window.open('https://assinador.iti.br/','_blank','noopener,noreferrer'),bar);action('Verificar no ITI ↗',()=>window.open('https://validar.iti.gov.br/','_blank','noopener,noreferrer'),bar)}
+ const bar=make('div','')
  for(const [choice,label] of [['approved','Aprovar proposta'],['revision','Solicitar alteração'],['declined','Recusar proposta']])action(label,()=>{
  const dlg=make('dialog','',document.body);dlg.style.cssText='width:min(620px,94vw);max-height:88vh;border:none;border-radius:18px;background:#fbf8f2;color:#241f17;padding:26px'
  dlg.onclose=()=>dlg.remove()
@@ -930,7 +947,7 @@ function primeDecision(details,p){
  if(error||!data)throw error
  p.decision=choice;p.decidedAt=data;heading.textContent=names[choice];bar.replaceChildren()
  if(choice==='approved'){p.approvedAt=new Date(data).toLocaleDateString('pt-BR',{timeZone:'America/Bahia'});details.querySelector('.proposal-total').firstChild.nodeValue='Total aprovado';make('p','Aura • Sua proposta foi aprovada. A equipe vai combinar os próximos passos.',bar)}
- else{details.querySelector('button')?.remove();make('p','Sua resposta foi registrada para a equipe.',bar)}
+ else{top.remove();make('p','Sua resposta foi registrada para a equipe.',bar)}
  dlg.close()
  }catch{err.textContent='Não foi possível confirmar. Atualize o portal para verificar o status antes de tentar novamente.';ok.disabled=cancel.disabled=false}
  },dlg)
