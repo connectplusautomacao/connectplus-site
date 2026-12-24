@@ -283,7 +283,7 @@ function renderNotificationCenter(projectNode, updates, documents, supportReques
       action.addEventListener('click', () => needsReview
         ? openReviewDialog(item.record)
         : downloadDocument(item.record, action));
-      content.append(action);
+      if(/^(Proposta|Recibo) · .+ · PDF com assinatura$/.test(item.record.title)&&!needsReview)clientGov(content,item.record,false);else content.append(action);
     }
     content.append(date);
     event.append(icon, content);
@@ -392,7 +392,9 @@ function renderProject(project, updates, documents, unseenEvents = [], supportRe
       const total = document.createElement('p');
       total.className = 'proposal-total';
       total.textContent=proposal.decision&&proposal.decision!=='approved'?'Total da proposta':'Total aprovado';const amount=document.createElement('strong');amount.textContent=formatCurrency(proposal.total);total.append(amount);
-      details.append(total);primeDecision(details,proposal);
+      details.append(total);
+      for(const doc of documents.filter(x=>x.title==='Proposta · '+proposal.code+' · PDF com assinatura').sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)).slice(0,1))clientGov(details,doc,proposal.decision==='pending')
+      primeDecision(details,proposal);
     }
   }
 
@@ -893,7 +895,7 @@ function primeBook(p){
  sheet('Soluções selecionadas',rows.map(i=>'<p style="display:flex;align-items:center;gap:20px">'+(/^instala/i.test(i.description)?'<img width=100 src="'+url+'portal/instalacao.webp">':/^interruptor inteligente/i.test(i.description)?'<img width=100 src="'+url+'portal/interruptor.webp">':'')+e(i.quantity)+' × '+e(i.description)+'</p>').join(''))+
  sheet('Investimento','<table><tr><th>Descrição<th>Qtd.<th>Unitário<th>Subtotal</tr>'+rows.map(i=>'<tr><td>'+e(i.description)+'<td>'+e(i.quantity)+'<td>'+br(i.unitPrice)+'<td>'+br(i.total)+'</tr>').join('')+'</table><h2>Total • '+br(p.total)+'</h2>Prazo: '+e(p.deadline)+' • Pagamento: '+e(p.payment)+' • Validade: '+e(p.validity))+
  sheet('Da aprovação à entrega','<p>01 &nbsp; Planejamento e definição das datas</p><p>02 &nbsp; Execução dos serviços contratados</p><p>03 &nbsp; Testes e orientação de uso</p><p><a style="color:#edcb93" href="'+url+'portal/">Acompanhe seu projeto no Portal do Cliente →</a></p>','connectplus-hero-elegancia-2026.webp')+
- sheet('Garantia e aceite',primeTerms.map(t=>'<p>'+e(t)+'</p>').join('')+'<p>'+e(p.decidedAt?'Resposta registrada em '+new Date(p.decidedAt).toLocaleString('pt-BR'):'')+'</p><hr>Connect Plus • Salvador, BA • CNPJ 69.906.688/0001-70<br>(71) 99334-2920 • connectplusautomacao26@gmail.com'))
+ sheet('Garantia e aceite',primeTerms.map(t=>'<p>'+e(t)+'</p>').join('')+'<p>'+e(p.decidedAt?'Resposta registrada em '+new Date(p.decidedAt).toLocaleString('pt-BR'):'')+'</p><hr>Connect Plus • Salvador, BA • CNPJ 69.906.688/0001-70<br>(71) 99334-2920 • connectplusautomacao26@gmail.com')+sheet('Assinaturas','<p>Proposta '+e(p.code)+' · '+e(p.client)+' · '+br(p.total)+'</p><div style="display:flex;gap:32px;margin-top:60px">'+['Connect Plus','Cliente'].map(t=>'<div style="flex:1;text-align:center"><div style="height:125px;border:1px dashed #ae9163;border-radius:12px"></div><p>'+t+'</p></div>').join('')+'</div><p>Confira o PDF original em validar.iti.gov.br.</p>'))
  d.close();win.opener=null
 }
 
@@ -908,7 +910,7 @@ function primeDecision(details,p){
  if(!p.decision||['approved','pending'].includes(p.decision))action('Apresentação Prime · Salvar PDF',()=>primeBook(p))
  if(p.decision!=='pending')return
  if(p.expiresOn<new Date().toLocaleDateString('sv-SE',{timeZone:'America/Bahia'})){heading.textContent='Validade encerrada. Solicite uma nova proposta.';return}
- const bar=make('div','')
+ const bar=make('div','');if(!details.querySelector('[data-gov-original]')){make('p','Para assinar, salve a apresentação em PDF e abra o GOV.BR. Baixe o arquivo assinado e envie à equipe pelo canal combinado. A aprovação no portal é separada.',bar);action('Assinar pelo GOV.BR ↗',()=>window.open('https://assinador.iti.br/','_blank','noopener,noreferrer'),bar);action('Verificar no ITI ↗',()=>window.open('https://validar.iti.gov.br/','_blank','noopener,noreferrer'),bar)}
  for(const [choice,label] of [['approved','Aprovar proposta'],['revision','Solicitar alteração'],['declined','Recusar proposta']])action(label,()=>{
  const dlg=make('dialog','',document.body);dlg.style.cssText='width:min(620px,94vw);max-height:88vh;border:none;border-radius:18px;background:#fbf8f2;color:#241f17;padding:26px'
  dlg.onclose=()=>dlg.remove()
@@ -934,4 +936,17 @@ function primeDecision(details,p){
  },dlg)
  const cancel=action('Cancelar',()=>dlg.close(),dlg);dlg.oncancel=e=>{if(ok.disabled)e.preventDefault()};dlg.showModal()
  },bar)
+}
+
+function clientGov(where,doc,sign){
+ const box=document.createElement('div')
+ box.style.cssText='margin:14px 0;padding:16px;border:1px solid #d8c7a6;border-radius:14px;background:#fffaf1;color:#28211a;line-height:1.55;overflow-wrap:anywhere'
+ box.dataset.govOriginal=1;where.append(box)
+ function add(tag,t){const n=document.createElement(tag);n.textContent=t;box.append(n);return n}
+ add('strong',doc.title)
+ add('p',sign?'Baixe o original e confira as assinaturas no ITI. Para assinar também, abra o GOV.BR, selecione o mesmo PDF e baixe a nova via. Envie a via assinada à equipe pelo canal combinado. Confirme sua decisão separadamente no portal.':'Baixe o PDF original para verificar a assinatura no ITI. Não use a opção de imprimir para gerar outra cópia.')
+ const b=add('button','Baixar original');b.type='button';b.className='button secondary';b.onclick=()=>downloadDocument(doc,b)
+ function link(t,url){const a=add('a',t);a.target='_blank';a.rel='noopener noreferrer';a.href=url;a.style.cssText='display:inline-block;padding:10px;color:#754d10;text-decoration:underline;font-weight:bold'}
+ link('Verificar no ITI ↗','https://validar.iti.gov.br/')
+ if(sign)link('Assinar pelo GOV.BR ↗','https://assinador.iti.br/')
 }
