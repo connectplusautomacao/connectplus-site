@@ -639,7 +639,7 @@ window.__cpPortalBridge={getSavedQuotes:()=>JSON.parse(JSON.stringify(db.savedQu
 <script src="./admin-dashboard.js"></script><script src="./partner-management.js"></script><script src="./supabase-config.js"></script>
 <script src="./plan-editor.js"></script><script src="./receipt-workflow.js"></script><script src="./portal-sync-config.js"></script>
 <script type="module" src="./auth.js?v=sync-20261219b"></script>
-<script type="module" src="./portal-sync.js?v=prime24"></script><script>
+<script type="module" src="./portal-sync.js?v=gov24a"></script><script>
 (function enhanceTechnicalVisit(){
   for(const [k,v] of Object.entries(defaultVisit()))if(db.visit[k]===undefined)db.visit[k]=v;
   db.visit.rooms=(db.visit.rooms||[]).map(r=>Object.assign({ceiling:'',switches:'',outlets:'',camera:'',accessPoints:'',audio:'',sensors:'',existingConditions:'',pointStatus:'A verificar'},r));
