@@ -923,7 +923,7 @@ function draw(){
  for(let v of [id,q.client,money(amount(row)),status[k],q.prime?.expiresOn?'Até '+q.prime.expiresOn.split('-').reverse().join('/'):q.validity]){let n=document.createElement('span');n.textContent=v;line.append(n)}
  const tools=document.createElement('div');line.append(tools)
  if(k==='draft')buttons('Editar',()=>{db.quote=structuredClone(q);fillQuoteForm();setTab('quote')},tools)
- if(['pending','approved'].includes(k)||q.portal&&!q.prime)buttons('Assinatura GOV.BR',()=>staffGov(row),tools); buttons('Ver proposta',()=>primeBook({...proposalSnapshot(row),decidedAt:q.prime?.decidedAt}),tools)
+ if(['pending','approved'].includes(k)||q.portal&&!q.prime)buttons('Assinatura GOV.BR',()=>staffGov(row),tools); if(q.portal?.projectId)buttons('PDFs devolvidos',()=>returnInbox(row),tools); buttons('Ver proposta',()=>primeBook({...proposalSnapshot(row),decidedAt:q.prime?.decidedAt}),tools)
  buttons('Duplicar',()=>newForm(row),tools)
  if(k==='draft'&&!q.portal)buttons('Enviar para análise',async e=>{
  const snap=proposalSnapshot(row),days=/^(\d{1,3})(?:\s*dias?)?$/i.exec(snap.validity.trim()),date=new Date(snap.date+'T12:00:00Z'),email=q.email?.trim().toLowerCase()
@@ -1048,4 +1048,41 @@ govReceipt.onclick=()=>{
  const number=document.getElementById('receiptNumber').value.trim()
  if(!row||!number||document.getElementById('receiptClient').value.trim()!==row.q.client.trim())return alert('Selecione a proposta correspondente, confira o cliente e salve o recibo numerado.')
  staffGov(row,{number})
+}
+
+function returnInbox(row){
+ if(!hasPortalAdminAccess()||!row.q.portal?.projectId)return
+ const d=document.createElement('dialog');document.body.append(d)
+ d.style.cssText='width:min(540px,94vw);max-height:85vh;overflow:auto;background:#fffcf6;color:#211d18;box-sizing:border-box;border:1px solid #d6be97;border-radius:18px;padding:24px;line-height:1.5'
+ const add=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;d.append(n);return n}
+ const act=(text,fn)=>{const b=add('button',text);b.type='button';b.onclick=fn;b.style.cssText='padding:12px 16px;background:#29221a;color:#ffda99;border-radius:10px;border:none;cursor:pointer;margin:5px 8px 6px 0';return b}
+ act('Fechar',()=>d.close()).style.float='right';d.onclose=()=>d.remove()
+ add('small','CONNECT PLUS · '+row.id);add('h2','PDFs devolvidos');add('strong',row.q.client)
+ add('p','Confira o conteúdo, o signatário e a validade no ITI. O recebimento não altera a aprovação comercial.')
+ act('Verificar no ITI ↗',()=>window.open('https://validar.iti.gov.br/','_blank','noopener,noreferrer'))
+ const status=add('p','Consultando documentos…');status.setAttribute('role','status')
+ d.showModal()
+ async function request(mode,file=''){
+ const token=await window.__getInternalAccessToken()
+ if(!token||!hasPortalAdminAccess())throw Error()
+ const params=new URLSearchParams({mode,id:row.q.portal.projectId,code:row.id,file})
+ const res=await fetch(portalUrl+'/functions/v1/proposal-returns?'+params,{method:'POST',headers:{apikey:portalKey,Authorization:'Bearer '+token}})
+ if(!res.ok)throw Error()
+ return res
+ }
+ request('list').then(r=>r.json()).then(rows=>{
+ status.textContent=rows.length?rows.length+' arquivo(s) recebido(s)':'Nenhum PDF devolvido para esta proposta.'
+ rows.forEach((x,i)=>{
+ const stamp=new Date(x.at).toLocaleString('pt-BR',{timeZone:'America/Bahia'})
+ add('hr','');add('p',stamp+(x.current?'':' · Versão anterior'))
+ act('Baixar PDF recebido',async e=>{
+ const b=e.currentTarget;b.disabled=true
+ try{
+ const blob=await (await request('download',x.file)).blob()
+ if(!d.open||blob.type!=='application/pdf')throw Error()
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=row.id+'-devolucao-'+(rows.length-i)+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ }catch{status.textContent='Não foi possível baixar o PDF.'}finally{b.disabled=false}
+ })
+ })
+ }).catch(()=>status.textContent='Consulta indisponível. Confira a sessão de administrador e tente novamente.')
 }
