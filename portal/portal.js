@@ -394,7 +394,7 @@ function renderProject(project, updates, documents, unseenEvents = [], supportRe
       total.textContent=proposal.decision&&proposal.decision!=='approved'?'Total da proposta':'Total aprovado';const amount=document.createElement('strong');amount.textContent=formatCurrency(proposal.total);total.append(amount);
       details.append(total);
       for(const doc of documents.filter(x=>x.title==='Proposta · '+proposal.code+' · PDF com assinatura').sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)).slice(0,1))clientGov(details,doc,false)
-      primeDecision(details,proposal);
+      primeDecision(details,proposal,project);
     }
   }
 
@@ -899,7 +899,7 @@ function primeBook(p){
  d.close();win.opener=null
 }
 
-function primeDecision(details,p){
+function primeDecision(details,p,project){
  const section=details.closest('.client-proposal')
  const names={approved:'Proposta aprovada',pending:'Aguardando aprovação',revision:'Alteração solicitada',declined:'Proposta recusada'}
  const make=(tag,text,parent=details)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
@@ -925,7 +925,8 @@ function primeDecision(details,p){
  action('Salvar proposta em PDF',()=>primeBook(p),top)
  action('Verificar no ITI ↗',()=>window.open('https://validar.iti.gov.br/','_blank','noopener,noreferrer'),top)
  }
- make('small','Envie a via assinada à equipe pelo canal combinado. Assinar no GOV.BR e aprovar no portal são etapas separadas.',top).style.cssText='display:block;color:#eadfce;margin-top:9px'
+ if(project)returnPanel(top,p,project)
+ make('small','Assinar no GOV.BR e aprovar no portal são etapas separadas.',top).style.cssText='display:block;color:#eadfce;margin-top:9px'
  if(p.decision!=='pending')return
  const bar=make('div','')
  for(const [choice,label] of [['approved','Aprovar proposta'],['revision','Solicitar alteração'],['declined','Recusar proposta']])action(label,()=>{
@@ -966,4 +967,69 @@ function clientGov(where,doc,sign){
  function link(t,url){const a=add('a',t);a.target='_blank';a.rel='noopener noreferrer';a.href=url;a.style.cssText='display:inline-block;padding:10px;color:#754d10;text-decoration:underline;font-weight:bold'}
  link('Verificar no ITI ↗','https://validar.iti.gov.br/')
  if(sign)link('Assinar pelo GOV.BR ↗','https://assinador.iti.br/')
+}
+
+function returnPanel(top,p,project){
+ const uid=currentUser?.id
+ if(!uid||!project?.id)return
+ const box=document.createElement('div')
+ box.style.cssText='border-top:1px solid #69563f;margin-top:14px;padding-top:14px;color:#fff7e9;overflow-wrap:anywhere'
+ top.append(box)
+ function add(tag,label,parent=box){const el=document.createElement(tag);el.textContent=label;parent.append(el);return el}
+ const open=add('button','Devolver PDF assinado')
+ open.type='button';open.style.cssText='padding:12px 17px;border:1px solid #edc986;border-radius:10px;color:#f8d89f;background:#211e18;cursor:pointer;font-weight:700'
+ const status=add('div','');status.setAttribute('role','status');status.style.cssText='font-size:14px;color:#fee4b7;margin:8px 0'
+ const form=add('div','');form.hidden=true
+ open.setAttribute('aria-expanded','false')
+ open.onclick=()=>{form.hidden=!form.hidden;open.setAttribute('aria-expanded',String(!form.hidden));open.textContent=form.hidden?'Devolver PDF assinado':'Fechar envio'}
+ const label=add('label','Selecione o PDF baixado do GOV.BR · até 15 MB',form)
+ label.style.cssText='display:block;color:white'
+ const file=add('input','',label);file.type='file';file.accept='.pdf,application/pdf';file.style.cssText='display:block;width:100%;max-width:100%;box-sizing:border-box;color:#211e18;background:#fff9ee;padding:10px;border-radius:8px;margin:10px 0'
+ const confirmBox=add('label','',form);confirmBox.style.cssText='display:block;color:#fff7e9;line-height:1.6'
+ const agree=add('input','',confirmBox);agree.type='checkbox';agree.style.cssText='width:auto;margin-right:8px'
+ confirmBox.append('Conferi o PDF assinado e quero enviá-lo à Connect Plus para a proposta '+project.code+'.')
+ const send=add('button','Enviar PDF à equipe',form);send.type='button';send.style.cssText='padding:12px 17px;border:0;border-radius:10px;color:#221e18;background:#efcd8e;cursor:pointer;font-weight:bold;margin:10px 0'
+ const error=add('div','',form);error.setAttribute('role','alert');error.style.color='#ffdcad'
+ let busy=false,valid=null,seq=0
+ function sync(){send.disabled=busy||!agree.checked||!valid;send.style.opacity=send.disabled?'.55':'1';file.disabled=agree.disabled=open.disabled=busy}
+ const endpoint=async(mode,body)=>{
+ const {data}=await client.auth.getSession()
+ if(data.session?.user?.id!==uid||!box.isConnected)throw Error('Sessão alterada. Entre novamente no portal.')
+ const q=new URLSearchParams({mode,id:project.id,code:project.code,rev:p.primeRevision||'legacy'})
+ const r=await fetch(SUPABASE_URL+'/functions/v1/proposal-returns?'+q,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/pdf'},body})
+ if(!r.ok)throw Error(({401:'Entre novamente no portal.',403:'Sua conta não tem acesso a este projeto.',409:'A proposta mudou ou venceu. Atualize a página.',413:'Envie um PDF de até 15 MB.',422:'Use o PDF assinado baixado diretamente do GOV.BR.',429:'Limite de envios atingido. Fale com a equipe.'})[r.status]||'Não foi possível confirmar o envio. Atualize a página e confira o último recebimento.')
+ return r.json()
+ }
+ sync()
+ const date=t=>new Date(t).toLocaleString('pt-BR',{timeZone:'America/Bahia'})
+ let queried=false
+ open.addEventListener('click',async()=>{
+ if(queried)return
+ queried=true
+ try{const rows=await endpoint('mine');if(!seq&&rows.length)status.textContent='Último envio recebido em '+date(rows[0].at)+' · consulte a equipe sobre a validação.'}catch{queried=false;if(!seq)status.textContent='Histórico indisponível no momento.'}
+ })
+ agree.onchange=sync
+ file.onchange=async()=>{
+ const current=++seq,f=file.files[0];valid=null;agree.checked=false;error.textContent='';sync()
+ if(!f)return
+ if(!/\.pdf$/i.test(f.name)||!f.size||f.size>15728640){error.textContent='Escolha um PDF de até 15 MB.';return}
+ if((f.name.match(/(?:CP|REC)-\d+/ig)||[]).some(x=>x.toUpperCase()!==project.code.toUpperCase())){error.textContent='O número no arquivo não corresponde a '+project.code+'.';return}
+ try{
+ const raw=new TextDecoder('latin1').decode(await f.arrayBuffer())
+ if(current!==seq)return
+ if(!raw.startsWith('%PDF-')||!raw.trimEnd().endsWith('%%EOF')||!/\/ByteRange\s*\[\s*0\s+\d+\s+\d+\s+\d+\s*\]/.test(raw)||!/\/Contents\s*<\s*30/i.test(raw)){error.textContent='Não encontrei a estrutura de assinatura. Selecione o original baixado do GOV.BR.';return}
+ valid=f;sync()
+ }catch{error.textContent='Não consegui ler o PDF. Selecione o arquivo novamente.'}
+ }
+ send.onclick=async()=>{
+ if(busy||!valid||!agree.checked||file.files[0]!==valid)return
+ busy=true;sync();error.textContent='Enviando…'
+ try{
+ const result=await endpoint('send',valid.slice(0,valid.size,'application/pdf'))
+ if(!result.received&&!result.duplicate)throw Error('Recebimento não confirmado.')
+ status.textContent=(result.duplicate?'Este PDF já foi recebido.':'PDF recebido pela equipe.')+' A assinatura ainda precisa ser conferida.'
+ valid=null;file.value='';agree.checked=false;error.textContent='';form.hidden=true;open.textContent='Enviar outra via';open.setAttribute('aria-expanded','false')
+ }catch(e){error.textContent=e instanceof TypeError?'Confira sua conexão e o histórico antes de tentar novamente.':e.message}
+ finally{busy=false;sync()}
+ }
 }
