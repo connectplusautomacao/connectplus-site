@@ -20,7 +20,7 @@ document.querySelector('.hero-service-strip')?.remove();
     tile.querySelector('a').href = src;
     const img = tile.querySelector('img');
     img.alt = alt;
-    img.src = src;
+    img.src = src.replace('.png','-previa.webp');
     tile.querySelector('figcaption').textContent = label;
     grid.append(tile);
   }
