@@ -29,6 +29,7 @@ function hasTeamSupportAccess() {
 }
 
 function removePortalControls() {
+  document.getElementById('cpApprovedNotice')?.remove();document.getElementById('cpWaDialog')?.close();
   quoteObserver?.disconnect();
   documentProjectObserver?.disconnect();
   quoteObserver = null;
@@ -453,6 +454,7 @@ async function publishExecution() {
       message: `O status do projeto foi atualizado para “${mapped.status}”. ${mapped.nextStep}`,
     });
     updateStatus('Andamento publicado no portal do cliente.');
+    document.querySelectorAll('.portal-sync-status').forEach(el=>cpOffer(el,saved,'Andamento da obra','Projeto '+saved.id+' · '+mapped.status+' ('+mapped.progress+'%). '+mapped.nextStep));
   } catch (error) {
     updateStatus(error.message || 'Falha ao publicar o andamento.', true);
   }
@@ -603,6 +605,14 @@ function renderSupportRequests() {
       finally { save.disabled = false; }
     });
     actions.append(status, note, save);
+    const wa=document.createElement('button');
+    wa.type='button';wa.className='button secondary';wa.textContent='WhatsApp';
+    wa.onclick=()=>{
+      if(status.value!==(request.status||'Recebido'))return alert('Salve a situação antes de preparar a mensagem.');
+      const code=request.projects?.code||'Suporte';
+      cpMessage({code,phone:request.contact_phone,client:request.client_email,choices:[['Suporte','Seu chamado ('+code+') está com o status “'+status.value+'”. Acompanhe em Suporte > Seus atendimentos.','Escreva a orientação ao cliente. A nota interna fica fora da mensagem.']]});
+    };
+    actions.append(wa);
     card.append(head, message, contact, actions, feedback);
     list.append(card);
   }
@@ -750,6 +760,7 @@ async function uploadProjectDocument(event) {
     if (uploadError) throw uploadError;
     await callFunction({ action: 'complete_document_upload', code, title, fileName: file.name, path: prepared.path });
     status.textContent = 'Documento enviado e liberado para o cliente no portal.';
+    cpOffer(status,releasedQuotes().find(r=>r.id===code),'Documento','Um novo documento do projeto '+code+' está disponível na aba Documentos.');
     form.reset();
     refreshDocumentProjectOptions();
   } catch (error) {
@@ -924,6 +935,7 @@ function draw(){
  const tools=document.createElement('div');line.append(tools)
  if(k==='draft')buttons('Editar',()=>{db.quote=structuredClone(q);fillQuoteForm();setTab('quote')},tools)
  if(['pending','approved'].includes(k)||q.portal&&!q.prime)buttons('Assinatura GOV.BR',()=>staffGov(row),tools); if(q.portal?.projectId)buttons('PDFs devolvidos',()=>returnInbox(row),tools); buttons('Ver proposta',()=>primeBook({...proposalSnapshot(row),decidedAt:q.prime?.decidedAt}),tools)
+ if(q.portal?.projectId && !['draft','sending'].includes(k))buttons('WhatsApp',()=>cpMessage({code:id,client:q.client,phone:q.phone,choices:cpChoices(id,state(q))}),tools)
  buttons('Duplicar',()=>newForm(row),tools)
  if(k==='draft'&&!q.portal)buttons('Enviar para análise',async e=>{
  const snap=proposalSnapshot(row),days=/^(\d{1,3})(?:\s*dias?)?$/i.exec(snap.validity.trim()),date=new Date(snap.date+'T12:00:00Z'),email=q.email?.trim().toLowerCase()
@@ -939,7 +951,7 @@ function draw(){
  try{
  const result=await callFunction({action:'provision',email,code:id,proposal:{...snap,...prime,approvedAt:null,decision:'pending'}})
  current.q.portal={projectId:result.projectId,email,releasedAt:new Date().toISOString()}
- prime.decision='pending';persist();renderSaved();draw();get('cMessage').textContent='Proposta enviada para análise.'
+ prime.decision='pending';persist();renderSaved();draw();get('cMessage').textContent='Proposta enviada para análise.';cpOffer(get('cMessage'),row,...cpChoices(id,'pending')[0])
  }catch{get('cMessage').textContent='Envio sem confirmação. Atualize o status antes de duplicar ou reenviar.'}
  },tools)
  }
@@ -960,6 +972,7 @@ async function refresh(){
  if(!r||r.decision===p.decision||!['pending','sending'].includes(p.decision))continue
  p.decision=r.decision;p.decidedAt=r.decided_at;changed=true
  if(r.decision==='approved'){
+ cpNotice(id);
  q.approvedAt=new Date(r.decided_at).toLocaleDateString('pt-BR',{timeZone:'America/Bahia'});q.approvedFingerprint=quoteApprovalFingerprint(q)
  let f=financeRecord(id);if(f.status===financeStatuses[0])f.status='Aprovado'
  }else if(r.decision==='declined'&&financeRecord(id).status===financeStatuses[0])financeRecord(id).status='Perdido'
@@ -1018,6 +1031,7 @@ function staffGov(row,receipt){
  await callFunction({action:'complete_document_upload',code,title,fileName,path:prepared.path})
  info.textContent='Original disponível em Documentos · '+code+'. O envio não altera a aprovação nem o financeiro.'
  send.hidden=true
+ cpOffer(info,row,kind,kind+' '+ref+' disponível na aba Documentos do portal.')
  }catch{info.textContent='Envio não confirmado. Consulte Documentos antes de tentar novamente.';input.disabled=check.disabled=send.disabled=false}
  finally{close.disabled=false;d.oncancel=null}
  })
@@ -1085,4 +1099,79 @@ function returnInbox(row){
  })
  })
  }).catch(()=>status.textContent='Consulta indisponível. Confira a sessão de administrador e tente novamente.')
+}
+
+// Comunicação assistida. Nenhuma chamada externa antes do clique da equipe.
+function cpPhone(input) {
+  if (!/^[+\d ().-]+$/.test(input)) return '';
+  let n=input.replace(/\D/g,'');
+  if(n.length>11 && n.startsWith('55')) n=n.slice(2);
+  return /^[1-9]\d(?:9\d{8}|[2-5]\d{7})$/.test(n)?'55'+n:'';
+}
+function cpMessage({code,client,phone,choices}) {
+  if(!hasPortalAdminAccess()) return;
+  const d=document.createElement('dialog');
+  d.id='cpWaDialog';d.setAttribute('aria-label','Revisar mensagem do WhatsApp');
+  d.style.cssText='margin:auto;width:min(450px,94vw);max-height:92dvh;overflow:auto;border:1px solid #dbcaa7;border-radius:20px;padding:24px;background:#fffdf8;color:#241e17;box-sizing:border-box';
+  function add(tag,text,parent=d){
+    const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;
+  }
+  add('small','CONNECT PLUS   /   '+code).style.color='#805b20';
+  add('h2','Mensagem pelo WhatsApp').style.font='25px Georgia,serif';
+  add('p','Para '+(client||'o cliente')+' · Confira o número e o texto antes de abrir a conversa.');
+  function field(label,tag){
+    const l=add('label',label);l.style.cssText='display:block;margin-top:14px;font-weight:600';
+    const el=add(tag,'',l);el.style.cssText='display:block;width:100%;box-sizing:border-box;padding:10px;margin-top:5px;border:1px solid #cfc5b4;border-radius:8px;background:white;color:#24201b;font:15px/1.45 system-ui';return el;
+  }
+  const dest=field('WhatsApp com DDD','input');dest.type='tel';dest.value=phone||'';
+  const type=field('Assunto','select');
+  for(const [key] of choices)type.add(new Option(key,key));
+  const body=field('Mensagem editável','textarea');body.rows=7;
+  const info=add('p','');info.setAttribute('role','status');
+  function fill(){
+    const [,text,hint]=choices[type.selectedIndex];
+    body.value='Olá! Aqui é a Connect Plus. '+text+'\n\nPortal do Cliente\nhttps://connectplusautomacao.github.io/connectplus-site/portal/';
+    info.textContent=hint||'O envio é manual. Confirme o destinatário também no WhatsApp.';
+  }
+  type.onchange=fill;fill();
+  function button(text,fn){
+    const b=add('button',text);b.type='button';b.onclick=fn;b.style.cssText='padding:10px;margin:4px;border-radius:9px;background:#201e1b;color:white;border:0;cursor:pointer';return b;
+  }
+  button('Fechar',()=>d.close());
+  button('Copiar',async()=>{try{await navigator.clipboard.writeText(body.value);info.textContent='Texto copiado.'}catch{body.select();info.textContent='Copie o texto selecionado.'}});
+  button('Abrir WhatsApp',()=>{
+    if(!hasPortalAdminAccess()){d.close();return}
+    const number=cpPhone(dest.value);
+    if(!number){info.textContent='Confira o telefone brasileiro com DDD.';dest.focus();return}
+    if(!body.value.trim()){info.textContent='Escreva a mensagem.';body.focus();return}
+    window.open('https://wa.me/'+number+'?text='+encodeURIComponent(body.value.trim()),'_blank','noopener,noreferrer');
+    info.textContent='Confirme o envio no WhatsApp. Se a aba não abrir, use Copiar.';
+  }).style.background='#16604c';
+  d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+}
+function cpChoices(id,k){
+  const result=[];
+  if(k==='pending')result.push(['Proposta disponível','A proposta '+id+' está disponível para análise. No portal, confira os itens e valores antes de aprovar ou solicitar ajustes.']);
+  if(k==='approved')result.push(['Aprovação','Recebemos a aprovação da proposta '+id+'. Obrigado pela confiança!']);
+  result.push(['Andamento da obra','Para acompanhar o projeto '+id+', consulte o andamento e o Diário da obra no portal.','Inclua a etapa realizada e o próximo passo antes de enviar.']);
+  result.push(['Recibo','O recibo referente ao projeto '+id+' está disponível na aba Documentos do portal.','Confirme que o recibo já foi liberado para este projeto antes de enviar.']);
+  return result;
+}
+function cpNotice(id){
+  let box=document.getElementById('cpApprovedNotice');
+  if(!box){
+    box=document.createElement('aside');box.id='cpApprovedNotice';box.setAttribute('role','status');
+    box.style.cssText='position:fixed;right:16px;bottom:16px;z-index:9999;max-width:min(365px,90vw);max-height:40vh;overflow:auto;padding:16px;border-radius:12px;background:#201e1b;color:#ffdf9f';
+    const close=document.createElement('button');close.type='button';close.textContent='Dispensar';close.onclick=()=>box.remove();box.append(close);
+    document.body.append(box);
+  }
+  const line=document.createElement('p');line.textContent='Proposta '+id+' aprovada. Consulte Proposta comercial.';box.append(line);
+}
+
+function cpOffer(container,row,topic,message){
+  if(!container||!row||!hasPortalAdminAccess())return;
+  const b=document.createElement('button');
+  b.type='button';b.className='button secondary';b.textContent='Preparar WhatsApp';
+  b.onclick=()=>cpMessage({code:row.id,client:row.q.client,phone:row.q.phone,choices:[[topic,message]]});
+  container.append(' ',b);
 }
