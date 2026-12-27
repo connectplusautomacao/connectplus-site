@@ -1,72 +1,573 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+<link rel="icon" type="image/webp" href="favicon-connectplus-transparente-previa.webp">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#07172f">
-<title>Connect Plus | Portal do Cliente</title>
-<link rel="icon" type="image/png" href="./favicon-connectplus.png">
-<link rel="stylesheet" href="portal.css">
-  <link rel="stylesheet" href="../prime.css?v=1">
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="materiais.js?v=1"></script><script defer src="portal.js?v=ret24a"></script>
-<style>body:has(#loginCard:not(.hidden)){background:#131311;margin:0}body:has(#loginCard:not(.hidden))>.top{display:none}body:has(#loginCard:not(.hidden))>.wrap{width:100%;max-width:none;margin:0;padding:0}#loginCard:not(.hidden){display:block;position:relative}#loginCard:not(.hidden) *{box-sizing:border-box}#loginCard:not(.hidden){color:#faf4eb;--gold:#eaca94;--soft:#c7c2ba;background:#131311;margin:0;font:15px Arial,sans-serif}#loginCard:not(.hidden) header{z-index:2;justify-content:space-between;align-items:center;width:100%;padding:32px 4.4vw;display:flex;position:absolute;top:0;left:0}#loginCard:not(.hidden) header img{width:202px}#loginCard:not(.hidden) button,#loginCard:not(.hidden) header a{font:inherit;color:inherit;cursor:pointer;background:0 0;border:none;justify-content:center;align-items:center;gap:10px;display:flex}#loginCard:not(.hidden) header a{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);background:#fff1ce09;border:1px solid #eedaaf59;border-radius:30px;padding:12px 19px;font-size:14px}#loginCard:not(.hidden) header a:hover{background:#eaca9421}#loginCard:not(.hidden) svg{width:19px;height:19px;stroke:var(--gold);fill:none;stroke-width:1.6px;stroke-linecap:round;stroke-linejoin:round}#loginCard:not(.hidden) .prime-grid{grid-template-columns:56% 44%;min-height:100vh;min-height:100svh;display:grid}#loginCard:not(.hidden) aside{background:linear-gradient(#060605b8,#0000 26% 43%,#090908c4 75%,#0d0d0cec),url(../connectplus-hero-elegancia-2026.webp) 73%/cover;flex-direction:column;justify-content:end;padding:160px 4.4vw 9vh;display:flex}#loginCard:not(.hidden) h1,#loginCard:not(.hidden) h2{letter-spacing:-.035em;margin:0 0 22px;font:clamp(48px,4.85vw,84px)/1.04 Georgia}#loginCard:not(.hidden) em{color:var(--gold);font-weight:400}#loginCard:not(.hidden) p{color:var(--soft);margin:0;font-size:16px;line-height:1.6}#loginCard:not(.hidden) aside p{color:#ebe5dc;max-width:430px}#loginCard:not(.hidden) section{background:radial-gradient(at 0 15%,#29241c66,#0000 70%);place-items:center;padding:130px 5vw 68px;display:grid}#loginCard:not(.hidden) article{width:100%;max-width:400px}#loginCard:not(.hidden) small{color:var(--gold);letter-spacing:2.7px;align-items:center;gap:14px;margin-bottom:20px;font-size:11px;font-weight:700;display:flex}#loginCard:not(.hidden) small:before{content:"";background:var(--gold);width:34px;height:1px}#loginCard:not(.hidden) h2{margin-bottom:12px;font-size:clamp(40px,3.7vw,64px)}#loginCard:not(.hidden) label{margin:26px 0 10px;font-size:14px;display:block}#loginCard:not(.hidden) .input{color:#aaa69f;background:#ffffff04;border:1px solid #ffffff30;border-radius:10px;align-items:center;gap:13px;height:52px;padding:0 15px;display:flex}#loginCard:not(.hidden) .input svg{stroke:#bcb5a9}#loginCard:not(.hidden) .input button{margin-left:auto;padding:7px}#loginCard:not(.hidden) .cta{color:#211b14;background:linear-gradient(115deg,#f3dbb4,#dbb47b);border-radius:10px;gap:18px;width:100%;height:54px;margin:30px 0 20px;font-weight:700}#loginCard:not(.hidden) .cta svg{stroke:currentColor}#loginCard:not(.hidden) .cta:hover{filter:brightness(1.1)}#loginCard:not(.hidden) .forgot{color:var(--gold);margin:auto;font-size:14px}#loginCard:not(.hidden) output{color:#fff;background:#302b23;border-radius:12px;width:max-content;max-width:90%;padding:14px 19px;position:fixed;bottom:18px;left:50%;transform:translate(-50%);box-shadow:0 8px 28px #0007}#loginCard:not(.hidden) output:empty{display:none}@media (max-width:850px){#loginCard:not(.hidden) .prime-grid{display:block}#loginCard:not(.hidden) header{padding:20px 6%}#loginCard:not(.hidden) header img{width:145px}#loginCard:not(.hidden) header a{gap:7px;padding:9px 13px;font-size:12px}#loginCard:not(.hidden) aside{background-position:75% 55%;min-height:33svh;padding:110px 6% 24px;box-shadow:inset 0 -32px 32px -20px #131311}#loginCard:not(.hidden) aside p{display:none}#loginCard:not(.hidden) h1{margin:0;font-size:clamp(37px,8vw,52px)}#loginCard:not(.hidden) section{background:0 0;padding:30px 6% 48px}#loginCard:not(.hidden) article{max-width:550px}#loginCard:not(.hidden) small{margin-bottom:12px;font-size:10px}#loginCard:not(.hidden) h2{font-size:36px}#loginCard:not(.hidden) p{font-size:14px}#loginCard:not(.hidden) label{margin-top:20px}#loginCard:not(.hidden) .cta{margin:24px 0 18px}}@media (max-width:350px){#loginCard:not(.hidden) header img{width:120px}}#loginCard:not(.hidden) header a{text-decoration:none}#loginCard:not(.hidden) header,#loginCard:not(.hidden) aside,#loginCard:not(.hidden) section,#loginCard:not(.hidden) article,#loginCard:not(.hidden) form,#loginCard:not(.hidden) h1,#loginCard:not(.hidden) h2,#loginCard:not(.hidden) p,#loginCard:not(.hidden) small,#loginCard:not(.hidden) label{box-shadow:none;border:0}#loginCard:not(.hidden) input{font:inherit;color:#fff;background:0 0;border:0;outline:none;width:100%;min-width:0;height:100%;margin:0;padding:0}#loginCard:not(.hidden) .input:focus-within{border-color:var(--gold)}#loginCard:not(.hidden) button:disabled{opacity:.55;cursor:wait}#loginCard:not(.hidden) #loginButton{color:#211b14;background:linear-gradient(115deg,#f3dbb4,#dbb47b);border-radius:10px}#loginCard:not(.hidden) #loginMessage:empty{display:none}#loginCard:not(.hidden) #loginMessage:not(:empty){color:#f5c998;margin-top:14px}#loginCard:not(.hidden) #primeReveal[aria-pressed=true]{background:#ffffff20;border-radius:50%}</style><script defer src="./prime-entrada.js"></script><link rel=stylesheet href="prime-interno.css?v=proposta1"><script defer src="prime-interno.js?v=prime24"></script></head>
-<body>
-<header class="top">
-  <div class="top-inner">
-    <div class="brand-lockup" aria-label="Connect Plus Automação Residencial"><svg class="brand-symbol" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 29 31.5 10 46 21.8V17h8v11.3l4 3.2" fill="none" stroke="url(#brandGradient)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 27v25h35V31" fill="none" stroke="url(#brandGradient)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 35c5.5-5.5 13.5-5.5 19 0M26 40c3.1-3 7.9-3 11 0M31 45h1" fill="none" stroke="url(#brandGradient)" stroke-width="3.7" stroke-linecap="round"/><path d="M54 8v10M49 13h10" stroke="#00c5df" stroke-width="3.5" stroke-linecap="round"/><defs><linearGradient id="brandGradient" x1="8" y1="10" x2="58" y2="53" gradientUnits="userSpaceOnUse"><stop stop-color="#078cf3"/><stop offset="1" stop-color="#00c8dd"/></linearGradient></defs></svg><span class="brand-name"><strong>Connect <em>Plus</em></strong><small>AUTOMAÇÃO RESIDENCIAL</small></span></div>
-    <div class="top-divider" aria-hidden="true"></div>
-    <p class="brand-slogan">Tecnologia que<br><strong>se adapta a você.</strong></p>
-    <div class="top-right"><a class="app-home-link" href="../app/">Início do app</a><span>ÁREA DO CLIENTE</span><strong>Seu projeto, sempre por perto</strong></div>
-  </div>
+<title>Automação residencial em Salvador e Lauro de Freitas | Connect Plus</title>
+<meta name="description" content="Projeto e instalação de automação residencial em Salvador e Lauro de Freitas. Planeje iluminação, som, cortinas e Wi-Fi com a Connect Plus. Acesse o Guia 2027.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#061426">
+<link rel="canonical" href="https://connectplusautomacao.github.io/connectplus-site/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Connect Plus Automação Residencial">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Automação residencial em Salvador e Lauro de Freitas | Connect Plus">
+<meta property="og:description" content="Projeto e instalação de automação residencial em Salvador e Lauro de Freitas. Planeje iluminação, som, cortinas e Wi-Fi com a Connect Plus. Acesse o Guia 2027.">
+<meta property="og:url" content="https://connectplusautomacao.github.io/connectplus-site/">
+<meta property="og:image" content="https://connectplusautomacao.github.io/connectplus-site/connectplus-hero-elegancia-2026.webp">
+<meta property="og:image:alt" content="Ambiente residencial integrado com soluções de automação Connect Plus">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Automação residencial em Salvador e Lauro de Freitas | Connect Plus">
+<meta name="twitter:description" content="Projeto e instalação de automação residencial em Salvador e Lauro de Freitas. Planeje iluminação, som, cortinas e Wi-Fi com a Connect Plus. Acesse o Guia 2027.">
+<meta name="twitter:image" content="https://connectplusautomacao.github.io/connectplus-site/connectplus-hero-elegancia-2026.webp">
+<link rel="stylesheet" href="style.css?v=20261121-premium">
+<link rel="preload" as="image" href="connectplus-hero-elegancia-2026.webp">
+<link rel="stylesheet" href="site-refresh.css?v=20261201-referral-regulation">
+<link rel="stylesheet" href="client-portal-info.css?v=20261201">
+<link rel="stylesheet" href="interactive-scenes.css?v=20261122">
+<link rel="stylesheet" href="guide-feature.css?v=guide-coupon-2027">
+<link rel="stylesheet" href="budget-simulator.css?v=pdf1">
+<link rel="stylesheet" href="cookie-consent.css?v=20261201">
+<link rel="stylesheet" href="legal.css?v=20261201">
+<link rel="stylesheet" href="prime.css?v=1">
+<link rel="stylesheet" href="service-proof.css?v=stories-video">
+<style>
+.prime-site .header .header-social.facebook{background:#1664d9;color:white;display:inline-grid;place-items:center}
+.prime-site .header .header-social.facebook svg{width:58%;height:58%}
+@media(min-width:901px){
+.prime-site .header{display:flex;padding:8px 2%;gap:14px;justify-content:space-between;align-items:center}
+.prime-site .header .logo,.prime-site .header .logo img{width:clamp(170px,14vw,215px);min-width:0;height:54px;object-fit:contain}
+.prime-site .header nav{display:flex;justify-content:space-evenly;gap:12px;flex:1 1 auto;white-space:nowrap}
+.prime-site .header nav a{font-size:clamp(12px,.9vw,14px)}
+.prime-site .header .header-actions{flex:none;gap:8px}
+}
+@media(min-width:901px) and (max-width:1350px){
+.prime-site .header{flex-wrap:wrap;row-gap:3px;padding:4px 3% 16px}
+.prime-site .header nav{order:3;flex:0 0 100%;justify-content:space-between}
+.prime-site .header nav a{font-size:13px}
+.prime-site .header nav a:first-child:after{bottom:-8px}
+}
+@media(max-width:900px){
+.prime-site .header{padding:6px 2.5%;column-gap:7px;max-height:95vh;overflow-y:auto}
+.prime-site .header .logo,.prime-site .header .logo img{min-width:0;max-width:100%;object-fit:contain}
+.prime-site .header .header-actions{display:flex;gap:5px}
+.prime-site .header .header-actions a{width:clamp(30px,9vw,38px);height:clamp(30px,9vw,38px);padding:0;min-width:0}
+}
+@media(max-width:355px){.prime-site .header{column-gap:4px;padding-inline:6px}.prime-site .header .header-actions{gap:3px}}
+</style>
+<link rel="stylesheet" href="home-prime.css?v=2">
+</head>
+<body id="inicio" class="prime-site">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HomeAndConstructionBusiness",
+  "name": "Connect Plus Automação Residencial",
+  "legalName": "Ícaro Sampaio Rocha Silva",
+  "taxID": "69.906.688/0001-70",
+  "url": "https://connectplusautomacao.github.io/connectplus-site/",
+  "logo": "https://connectplusautomacao.github.io/connectplus-site/ConnectPlus_Logo_Horizontal_Site-previa.webp",
+  "image": "https://connectplusautomacao.github.io/connectplus-site/connectplus-hero-elegancia-2026.webp",
+  "description": "Projeto, instalação e suporte de automação residencial em Salvador e Lauro de Freitas, Bahia.",
+  "telephone": "+55-71-99334-2920",
+  "email": "connectplusautomacao26@gmail.com",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Rua Pituaçu, 07, São Marcos",
+    "addressLocality": "Salvador",
+    "addressRegion": "BA",
+    "addressCountry": "BR"
+  },
+  "areaServed": [{"@type":"City","name":"Salvador"},{"@type":"City","name":"Lauro de Freitas"}],
+  "@id": "https://connectplusautomacao.github.io/connectplus-site/#empresa",
+  "sameAs": [
+    "https://www.facebook.com/profile.php?id=61597665922319",
+    "https://www.instagram.com/connectplus_oficial/",
+    "https://www.linkedin.com/in/connect-plus-204ab1430/"
+  ]
+}
+</script>
+<a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
+<header class="header">
+<a class="logo" href="#inicio" aria-label="Connect Plus - Início">
+<img src="ConnectPlus_Logo_Horizontal_Site-previa.webp" alt="Connect Plus Automação Residencial">
+</a>
+<button class="menu-toggle" type="button" aria-label="Abrir menu" aria-controls="menu-principal" aria-expanded="false"><span></span><span></span><span></span></button>
+<nav id="menu-principal" aria-label="Navegação principal">
+    <a href="#inicio">Início</a><a href="#sobre">Sobre</a><a href="#solucoes">Soluções</a><a href="guia-automacao-residencial-2027.html">Guia gratuito</a>
+    <a href="#servicos-realizados">Serviços realizados</a><a href="#parceiros">Parceiros</a>
+    <a href="#portal-cliente">Portal do cliente</a><a href="#contato">Contato</a>
+  </nav>
+<div class="header-actions">
+<a class="header-social facebook" href="https://www.facebook.com/profile.php?id=61597665922319" target="_blank" rel="noopener noreferrer" aria-label="Facebook da Connect Plus"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 23V13h3.5l.55-4H14V6.5C14 5.3 14.4 4.5 16.1 4.5H18V1.1C17.4 1 16.3.9 15 .9 11.8.9 9.8 2.8 9.8 6.2V9H6.5v4h3.3v10Z"/></svg></a>
+<a class="header-social instagram"
+   href="https://www.instagram.com/connectplus_oficial/"
+   target="_blank" rel="noopener noreferrer"
+   aria-label="Instagram">
+  <svg viewBox="0 0 24 24" width="24" height="24"
+       fill="none" stroke="currentColor" stroke-width="2"
+       aria-hidden="true">
+    <rect x="2" y="2" width="20" height="20" rx="5"/>
+    <circle cx="12" cy="12" r="4"/>
+    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+  </svg>
+</a>
+
+<a class="header-social linkedin"
+   href="https://www.linkedin.com/in/connect-plus-204ab1430/"
+   target="_blank" rel="noopener noreferrer"
+   aria-label="LinkedIn">
+  <svg viewBox="0 0 24 24" width="24" height="24"
+       fill="currentColor" aria-hidden="true">
+    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.35V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+  </svg>
+</a>
+
+<a class="btn whatsapp-btn"
+   href="https://wa.me/5571993342920?text=Ol%C3%A1%21%20Gostaria%20de%20solicitar%20um%20or%C3%A7amento%20de%20automa%C3%A7%C3%A3o%20residencial."
+   target="_blank" rel="noopener noreferrer"
+   aria-label="Orçamento via WhatsApp">
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="currentColor"
+  aria-hidden="true">
+  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.966-.273-.099-.471-.148-.67.15-.198.297-.767.966-.94 1.164-.173.198-.347.223-.644.075-.297-.149-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.058-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.297-.496.099-.198.05-.372-.025-.52-.074-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.372-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479s1.065 2.875 1.213 3.073c.149.198 2.095 3.2 5.077 4.487.709.306 1.262.489 1.693.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347M12.004 2C6.486 2 2 6.486 2 12.004c0 1.763.461 3.485 1.337 5.003L2 22l5.112-1.341a9.952 9.952 0 0 0 4.887 1.245h.005c5.518 0 10.004-4.486 10.004-10.004S17.522 2 12.004 2m0 18.2h-.003a8.258 8.258 0 0 1-4.209-1.153l-.302-.179-3.125.82.834-3.046-.197-.313A8.255 8.255 0 0 1 3.7 12.004c0-4.579 3.725-8.304 8.304-8.304s8.304 3.725 8.304 8.304-3.725 8.196-8.304 8.196"/>
+</svg>
+  <span>Orçamento via WhatsApp</span>
+</a>
+
+</div>
 </header>
-<main class="wrap">
-  <div id="configWarning" class="notice hidden" role="status">O portal ainda não foi conectado ao banco de dados. Acesse o guia de configuração para concluir a integração. Nenhum dado de cliente será mostrado até a configuração estar pronta.</div>
-  <section id="loginCard"><header><img alt="Connect Plus Automação Residencial" src="../ConnectPlus_Logo_Horizontal_Site.png"><a href="../app/"><svg viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Início do app</a></header>
-<div class="prime-grid"><aside><h1>Sua casa inteligente<br><em>começa aqui.</em></h1><p>Acompanhe o andamento da obra, veja as próximas etapas e consulte os documentos do seu projeto.</p></aside>
-<section><article><small>PORTAL DO CLIENTE</small><h2>Boas-vindas</h2><p>Use o acesso que a Connect Plus enviou para você.</p><form id="loginForm"><label for="email">E-mail</label><div class=input><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg><input id="email" type="email" autocomplete="username" required maxlength="254" placeholder="seuemail@exemplo.com"></div>
-<label for="password">Senha</label><div class=input><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg><input id="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Digite sua senha"><button type="button" id="primeReveal" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-<button type="submit" class="cta" id="loginButton">Entrar no portal<svg viewBox="0 0 24 24"><path d="M3 12H21M14 5l7 7-7 7"/></svg></button></form><button class="forgot" id="forgotPassword" type="button">Esqueci minha senha</button><p id="loginMessage" class="message" role="status" aria-live="polite"></p></article></section></div></section>
-  <section id="resetCard" class="card login reset-card hidden">
-    <div class="login-mark" aria-hidden="true"><img src="../favicon-connectplus-transparente.png" alt=""></div>
-    <p class="eyebrow">SEGURANÇA DA CONTA</p>
-    <h2 id="resetTitle">Redefinir senha</h2>
-    <p id="resetDescription" class="sub">Informe sua nova senha para continuar.</p>
-    <form id="resetForm"><div class="field"><label for="newPassword">Nova senha</label><input id="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required placeholder="Mínimo de 12 caracteres"></div><button id="resetButton" class="button full" type="submit">Salvar nova senha <span aria-hidden="true">→</span></button></form>
-    <p id="resetMessage" class="message" role="status" aria-live="polite"></p>
-  </section>
-  <section id="dashboard" class="dashboard-shell hidden">
-    <div class="dashboard-banner"><div><span class="eyebrow-light"><i></i> ÁREA DO CLIENTE</span><h1 id="welcome">Seus projetos</h1><p class="dashboard-sub">Acompanhe o andamento e as novidades do seu projeto.</p></div><button id="logoutButton" class="button secondary" type="button">Sair</button><div class="banner-orb" aria-hidden="true"></div></div>
-    <div class="dashboard-account"><span class="account-dot"></span><span>Conta conectada</span><strong id="userEmail"></strong></div>
-    <aside id="updateNotice" class="update-notice hidden" role="status" aria-live="polite" aria-atomic="true">
-      <span class="update-notice-icon" aria-hidden="true">✦</span>
-      <div class="update-notice-copy"><strong>Novidade no seu projeto</strong><p id="updateNoticeText"></p></div>
-      <button id="updateNoticeView" type="button" class="update-notice-action">Ver atualizações</button>
-      <button id="updateNoticeDismiss" type="button" class="update-notice-close" aria-label="Dispensar aviso">×</button>
+
+<main id="conteudo-principal">
+<section class="hero">
+ <div class="hero-content">
+   <span class="eyebrow">SALVADOR E LAURO DE FREITAS</span>
+   <h1>Automação residencial <em>com elegância.</em></h1>
+   <p>Controle a iluminação, as cortinas e a climatização por voz ou pelo celular.</p>
+   <div class="actions">
+    <a class="btn large whatsapp-btn hero-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/5571993342920?text=Ol%C3%A1!%20Gostaria%20de%20solicitar%20um%20projeto%20de%20automa%C3%A7%C3%A3o%20residencial%20com%20a%20Connect%20Plus.">Orçamento pelo WhatsApp <span aria-hidden="true">→</span></a>
+    <a class="outline" href="#solucoes">Conheça as soluções</a>
+</div>
+</div>
+</section>
+<section class="hero-service-strip" aria-label="Destaques das soluções Connect Plus">
+  <div class="hero-service-item"><span class="strip-icon" aria-hidden="true">☼</span><span>Iluminação</span></div>
+  <div class="hero-service-item"><span class="strip-icon" aria-hidden="true">⌁</span><span>Cortinas</span></div>
+  <div class="hero-service-item"><span class="strip-icon" aria-hidden="true">♧</span><span>Segurança</span></div>
+  <div class="hero-service-item"><span class="strip-icon" aria-hidden="true">◉</span><span>Som e conectividade</span></div>
+</section>
+<section class="services services-premium" id="solucoes">
+  <div class="services-intro">
+    <span class="eyebrow">NOSSAS SOLUÇÕES</span>
+    <h2>Tecnologia que transforma <em>ambientes.</em></h2>
+    <p>Soluções inteligentes e personalizadas para proporcionar conforto, segurança e sofisticação à sua residência.</p>
+  </div>
+
+  <div class="services-grid">
+
+    <article class="service-card">
+      <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6m-5 3h4m-5-6.2a7 7 0 1 1 6 0c-.8.6-1 1.2-1 2.2h-4c0-1-.2-1.6-1-2.2Z"/><path d="M12 3v1m7 7h1M4 11H3m14-5 1-1M6 6 5 5"/></svg></span>
+      <h3>ILUMINAÇÃO INTELIGENTE</h3>
+      <p>Crie ambientes perfeitos para cada momento.</p>
+    </article>
+
+    <article class="service-card">
+      <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="11" height="16" rx="2"/><circle cx="9.5" cy="14.5" r="3"/><path d="M18 8c1.5 1 2.2 2.3 2.2 4S19.5 15 18 16m-1.5-6c.8.5 1.2 1.2 1.2 2s-.4 1.5-1.2 2"/></svg></span>
+      <h3>SONORIZAÇÃO RESIDENCIAL</h3>
+      <p>Entretenimento e qualidade sonora em todos os ambientes.</p>
+    </article>
+
+    <article class="service-card">
+      <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18M5 4v16m14-16v16M8 4v16m8-16v16M3 20h18"/><path d="M5 7 8 9m11-2-3 2M5 13l3 2m11-2-3 2"/></svg></span>
+      <h3>CORTINAS AUTOMATIZADAS</h3>
+      <p>Elegância e praticidade com um simples comando.</p>
+    </article>
+
+    <article class="service-card">
+      <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/><circle cx="12" cy="14" r=".6" fill="currentColor"/></svg></span>
+      <h3>FECHADURAS DIGITAIS</h3>
+<p>Mais segurança, praticidade e controle de acesso para sua residência.</p>
+      <p>Controle de acesso e mais tranquilidade, de forma prática.</p>
+    </article>
+
+    <article class="service-card">
+      <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.8a14 14 0 0 1 19 0M5.8 12a9.2 9.2 0 0 1 12.4 0m-9.2 3.3a4.6 4.6 0 0 1 6 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg></span>
+      <h3>REDE WI-FI RESIDENCIAL</h3>
+      <p>Conectividade eficiente em todos os ambientes.</p>
+    </article>
+
+<article class="service-card">
+  <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/><path d="M3 8v4m18-4v4"/></svg></span>
+  <h3>CONTROLE POR VOZ</h3>
+  <p>Com a Alexa, controle iluminação, cortinas, som e outros dispositivos com comandos de voz.</p>
+</article>
+  </div>
+</section>
+
+<section class="service-proof" id="servicos-realizados" aria-labelledby="service-proof-title">
+  <h2 id="service-proof-title">Serviços realizados</h2>
+  <p>Registros de ambientes atendidos pela Connect Plus Automação Residencial.</p>
+  <div class="service-proof-grid">
+    <figure>
+      <a href="servico-sala-integrada.jpg" target="_blank" rel="noopener" aria-label="Ampliar foto da sala integrada (abre em nova aba)">
+        <img src="servico-sala-integrada.jpg" width="720" height="960" loading="lazy" decoding="async" alt="Sala de apartamento integrada à área de jantar, com cortinas e iluminação indireta">
+      </a>
+      <figcaption>Sala integrada</figcaption>
+    </figure>
+    <figure>
+      <a href="servico-condominio.jpg" target="_blank" rel="noopener" aria-label="Ampliar foto do condomínio residencial (abre em nova aba)">
+        <img src="servico-condominio.jpg" width="359" height="640" loading="lazy" decoding="async" alt="Área externa do condomínio residencial, com fachada, paisagismo e passagem de pedestres">
+      </a>
+      <figcaption>Condomínio residencial</figcaption>
+    </figure>
+    <figure>
+      <a href="servico-fechadura.webp" target="_blank" rel="noopener" aria-label="Ampliar foto da fechadura digital (abre em nova aba)">
+        <img src="servico-fechadura.webp" width="539" height="960" loading="lazy" decoding="async" alt="Fechadura digital instalada na porta ao lado de um interruptor de toque">
+      </a>
+      <figcaption>Fechadura digital e interruptor inteligente</figcaption>
+    </figure>
+    <figure>
+      <a href="servico-comando-de-voz.mp4" data-story-video target="_blank" rel="noopener" aria-label="Abrir vídeo de comando de voz (abre em nova aba)">
+        <img src="servico-comando-de-voz.webp" width="540" height="960" loading="lazy" decoding="async" alt="Sala de jantar com iluminação e painel de TV">
+      </a>
+      <figcaption>Comando de voz</figcaption>
+    </figure>
+  </div>
+  <dialog id="service-story" class="service-story" aria-labelledby="service-story-title">
+    <div class="service-story-header">
+      <div class="service-story-progress" aria-hidden="true"></div>
+      <button type="button" class="service-story-close" aria-label="Fechar destaque" autofocus>×</button>
+    </div>
+    <h3 id="service-story-title"></h3>
+    <p class="service-story-position" role="status"></p>
+    <div class="service-story-stage">
+      <button type="button" class="service-story-prev" aria-label="Destaque anterior">‹</button>
+      <div class="service-story-media">
+        <img class="service-story-photo" alt="">
+        <video class="service-story-video" controls playsinline preload="none" aria-label="Demonstração de comando de voz" hidden></video>
+        <button class="service-story-play" type="button" hidden>Reproduzir com som</button>
+      </div>
+      <button type="button" class="service-story-next" aria-label="Próximo destaque">›</button>
+    </div>
+  </dialog>
+</section>
+
+<section class="guide-feature" id="guia-gratuito" aria-labelledby="guide-title">
+  <div class="guide-feature-layout">
+    <div class="guide-feature-book">
+      <img class="guide-feature-cover" src="guia-connect-plus-2027.png" width="678" height="959" loading="lazy" decoding="async" alt="Capa do guia Como preparar sua casa para o futuro, edição 2027">
+    </div>
+    <div class="guide-feature-content">
+      <p class="guide-feature-edition">Guia gratuito · Edição 2027</p>
+      <h2 id="guide-title">Como preparar sua casa para o futuro</h2>
+      <p class="guide-feature-question">Está construindo ou reformando?</p>
+      <p class="guide-feature-description">Planeje automação, segurança, conectividade e sonorização com menos retrabalho.</p>
+      <form class="guide-signup" id="guide-signup" aria-label="Pré-cadastro para o Guia 2027">
+        <label for="guide-name">Nome</label>
+        <input id="guide-name" name="name" autocomplete="name" required minlength="2" maxlength="100">
+        <div class="guide-signup-contact">
+          <div>
+            <label for="guide-channel">Contato</label>
+            <select id="guide-channel" name="channel"><option value="whatsapp">WhatsApp</option><option value="email">E-mail</option></select>
+          </div>
+          <div>
+            <label for="guide-contact" id="guide-contact-label">Seu WhatsApp</label>
+            <input id="guide-contact" name="contact" type="tel" autocomplete="tel" maxlength="160" placeholder="(71) 90000-0000" required>
+          </div>
+        </div>
+        <label class="guide-coupon-option"><input name="coupon" type="checkbox"> Quero receber o cupom CONNECTCASA de 5% em pacotes de automação residencial pelo contato informado.</label>
+        <p class="guide-signup-privacy">Seu cadastro será recebido pela equipe da Connect Plus. A oferta é opcional. <a href="politicas.html#privacidade">Aviso de privacidade</a></p>
+        <button class="guide-feature-button" type="submit">Liberar guia gratuito <span aria-hidden="true">↓</span></button>
+      </form>
+      <p id="guide-signup-status" class="guide-signup-status" role="status"></p>
+      <p id="guide-coupon-code" hidden>Seu cupom é <strong>CONNECTCASA</strong>. Informe o código ao solicitar seu orçamento para consultar as condições.</p>
+      <a id="guide-download" class="guide-feature-button" href="Guia-Premium-Connect-Plus-2027.pdf" target="_blank" rel="noopener" hidden>Baixar guia gratuito <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="cp-scenes" id="experiencia" aria-labelledby="cp-scenes-title">
+  <div class="cp-scenes-intro">
+    <span class="eyebrow">SUA CASA EM CADA MOMENTO</span>
+    <h2 id="cp-scenes-title">Tecnologia que acompanha <em>sua rotina.</em></h2>
+    <p>Escolha uma cena e descubra como iluminação, cortinas, climatização, som e segurança podem funcionar em harmonia.</p>
+  </div>
+  <div class="cp-scenes-picker" role="group" aria-label="Escolha uma cena para sua casa">
+    <button class="cp-scene-button" type="button" data-scene="cheguei" aria-pressed="true"><span class="cp-scene-number">01</span><span>Cheguei em casa</span></button>
+    <button class="cp-scene-button" type="button" data-scene="cinema" aria-pressed="false"><span class="cp-scene-number">02</span><span>Modo cinema</span></button>
+    <button class="cp-scene-button" type="button" data-scene="noite" aria-pressed="false"><span class="cp-scene-number">03</span><span>Boa noite</span></button>
+    <button class="cp-scene-button" type="button" data-scene="viajar" aria-pressed="false"><span class="cp-scene-number">04</span><span>Vou viajar</span></button>
+  </div>
+  <div class="cp-scenes-layout" aria-live="polite">
+    <figure class="cp-scenes-room" aria-label="Visualização ilustrativa da cena selecionada">
+      <img class="cp-scenes-photo is-active" id="cp-scene-photo-a" src="cena-cheguei.webp" alt="Sala sofisticada ao entardecer, com cortinas abertas e iluminação acolhedora" loading="lazy">
+      <img class="cp-scenes-photo" id="cp-scene-photo-b" src="cena-cheguei.webp" alt="" aria-hidden="true" loading="lazy">
+      <span class="cp-scenes-live"><i aria-hidden="true"></i> Simulação da cena</span>
+      <span class="cp-scenes-counter" id="cp-scene-counter">CENA 01 / 04</span>
+      <figcaption class="cp-scenes-caption"><span id="cp-scene-kicker">Quando você chega</span><strong id="cp-scene-title">Bem-vindo de volta.</strong><p id="cp-scene-copy">A casa abre as cortinas e prepara a iluminação para receber você.</p></figcaption>
+    </figure>
+    <aside class="cp-scenes-panel" aria-labelledby="cp-scene-label">
+      <span class="cp-scenes-panel-kicker">CENA AUTOMATIZADA</span>
+      <h3 id="cp-scene-label">Cheguei em casa</h3>
+      <p id="cp-scene-description">Um ambiente acolhedor pronto para você.</p>
+      <ul class="cp-scenes-controls" id="cp-scene-controls" aria-label="Ações da cena"></ul>
+      <a class="cp-scenes-cta" id="cp-scene-cta" href="https://wa.me/5571993342920?text=Ol%C3%A1%21%20Quero%20conversar%20sobre%20um%20projeto%20de%20automa%C3%A7%C3%A3o%20residencial.">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.6A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8.2 8.2c.3-.7.6-.7 1-.7.2 0 .4 0 .6.5l.7 1.6c.1.3.1.5-.1.7l-.5.6c-.2.2-.2.4 0 .7.7 1.1 1.7 2 2.8 2.6.3.2.5.1.7-.1l.7-.8c.2-.2.4-.3.7-.2l1.6.8c.3.2.5.3.5.5 0 .4-.2.9-.6 1.2-.5.4-1.2.6-1.9.5-1.1-.1-2.6-.8-4-2-1.5-1.3-2.6-2.9-2.9-4-.2-.7 0-1.5.5-1.9Z"/></svg>
+        <span>Quero um projeto assim</span>
+      </a>
+      <p class="cp-scenes-note">Imagens ilustrativas. Cada automação é personalizada para o imóvel.</p>
     </aside>
-    <div id="projectList" class="project-list"></div>
-    <p class="foot">Connect Plus Automação Residencial <span>·</span> Salvador/BA <span>·</span> <a href="../politicas.html#privacidade">Privacidade</a> <span>·</span> <a href="../politicas.html#termos">Termos de uso</a></p>
-  </section>
+  </div>
+</section>
+<section class="about" id="sobre">
+ <div class="text">
+  <span class="eyebrow">PARCERIA IMOBILIÁRIA</span>
+  <h2>Diferencie seus imóveis com <em>automação.</em></h2>
+  <p>Apresente aos seus clientes imóveis mais confortáveis, seguros e conectados. A Connect Plus cria projetos personalizados de automação residencial e acompanha a integração e a instalação em Salvador e região.</p>
+  <a class="outline" href="https://wa.me/5571993342920?text=Ol%C3%A1%2C%20sou%20corretor%28a%29%20de%20im%C3%B3veis%20e%20quero%20conhecer%20a%20parceria%20com%20a%20Connect%20Plus.">FALE SOBRE A PARCERIA →</a>
+ </div>
+ <div class="about-photo"></div>
+</section>
+
+<section class="budget-simulator" id="simulador" aria-labelledby="simulator-title">
+  <span class="eyebrow">SIMULADOR DE AUTOMAÇÃO</span>
+  <h2 id="simulator-title">Quanto custa automatizar sua casa?</h2>
+  <p>Escolha o que deseja integrar e veja uma faixa de investimento de exemplo.</p>
+  <div class="budget-layout">
+    <form id="budget-form">
+      <div class="budget-fields">
+        <label>Tipo de imóvel<select name="property"><option>Casa</option><option>Apartamento</option></select></label>
+        <label>Fase do imóvel<select name="phase"><option>Em construção</option><option>Em reforma</option><option>Imóvel pronto</option></select></label>
+      </div>
+      <fieldset>
+        <legend>O que você quer integrar?</legend>
+        <p id="budget-instructions">Use 0 para itens que não fazem parte do projeto.</p>
+        <label>Circuitos de iluminação <input name="lighting" type="number" min="0" max="100" value="3" required></label>
+        <label>Cortinas e persianas motorizadas <input name="curtains" type="number" min="0" max="100" value="0" required></label>
+        <label>Zonas de áudio <input name="audio" type="number" min="0" max="100" value="0" required></label>
+        <label>Câmeras de segurança <input name="security" type="number" min="0" max="100" value="0" required></label>
+        <label>Pontos de Wi-Fi <input name="wifi" type="number" min="0" max="100" value="0" required></label>
+      </fieldset>
+    </form>
+    <div class="budget-result">
+      <h3>Faixa de investimento ilustrativa</h3>
+      <output id="budget-estimate" for="budget-form" aria-live="polite">—</output>
+      <p id="budget-summary"></p>
+      <p class="budget-note">Valores de demonstração, sem validade comercial. Solicite um orçamento para receber valores compatíveis com seu imóvel e os equipamentos escolhidos.</p>
+      <button id="budget-send" type="button" disabled>Enviar PDF e abrir WhatsApp</button>
+      <p id="budget-send-status" role="status"></p>
+      <a id="budget-whatsapp" href="https://wa.me/5571993342920" target="_blank" rel="noopener noreferrer">Continuar só pelo WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<section class="process" id="processo">
+ <span class="eyebrow">COMO FUNCIONA</span><h2>Do levantamento à entrega.</h2>
+ <p class="process-intro">Cada projeto segue etapas organizadas para entender o imóvel, definir a solução, preparar a execução e entregar tudo funcionando. A equipe mantém o cliente informado sobre o andamento e os próximos passos.</p>
+ <div class="steps">
+  <article><i>1</i><b>ALINHAMENTO E ORÇAMENTO</b><span>Conversamos sobre sua rotina, necessidades, ambientes e prioridades. Com essas informações, a equipe prepara uma proposta com escopo, itens, valores e condições para sua avaliação.</span></article>
+  <article><i>2</i><b>VISITA TÉCNICA</b><span>Avaliamos o imóvel e a infraestrutura disponível: pontos elétricos, rede, medidas, locais dos equipamentos e condições de instalação. O levantamento registra fotos, observações e necessidades por ambiente.</span></article>
+  <article><i>3</i><b>PROJETO PERSONALIZADO</b><span>Definimos os dispositivos, suas posições e como iluminação, cortinas, som, rede e outros recursos podem trabalhar juntos. O escopo é ajustado ao imóvel e às prioridades do cliente.</span></article>
+  <article><i>4</i><b>DOCUMENTAÇÃO E APROVAÇÃO</b><span>Organizamos proposta, itens e documentos do projeto. A execução é planejada após a aprovação do escopo e das condições combinadas com o cliente.</span></article>
+  <article><i>5</i><b>MATERIAIS E PLANEJAMENTO</b><span>Conferimos os equipamentos e materiais necessários, verificamos compatibilidades e organizamos a disponibilidade e a programação da instalação com o cliente.</span></article>
+  <article><i>6</i><b>INSTALAÇÃO</b><span>A equipe instala os dispositivos previstos, registra ocorrências e informa eventuais ajustes ou pendências identificados durante o serviço.</span></article>
+  <article><i>7</i><b>CONFIGURAÇÃO E TESTES</b><span>Configuramos os equipamentos e integrações previstos, testamos comandos, cenas e conectividade e conferimos o funcionamento dos itens instalados.</span></article>
+  <article><i>8</i><b>ENTREGA E TREINAMENTO</b><span>Demonstramos o sistema, orientamos o cliente sobre o uso e conferimos a entrega. Se houver pendências, elas ficam registradas com os próximos passos e o suporte da equipe.</span></article>
+ </div>
+</section>
+
+<section class="client-portal-info" id="portal-cliente" aria-labelledby="client-portal-title">
+  <div class="client-portal-copy">
+    <span class="eyebrow">NOVO · PORTAL DO CLIENTE</span>
+    <h2 id="client-portal-title">Seu projeto acompanhado em um só lugar.</h2>
+    <p>Depois que a Connect Plus libera seu acesso individual, você acompanha as informações e os documentos do seu projeto com segurança, pelo celular ou computador.</p>
+    <a class="btn large" href="portal/">ACESSAR O PORTAL DO CLIENTE</a>
+    <small>O acesso é pessoal e enviado pela equipe Connect Plus. Ainda não recebeu? <a href="https://wa.me/5571993342920?text=Ol%C3%A1%21%20Ainda%20n%C3%A3o%20recebi%20meu%20acesso%20ao%20Portal%20do%20Cliente.">Fale conosco pelo WhatsApp.</a></small>
+  </div>
+  <div class="client-portal-features" aria-label="Recursos do portal do cliente">
+    <article><span aria-hidden="true">01</span><div><h3>Andamento do projeto</h3><p>Veja o status, o percentual informado, a próxima etapa e a previsão compartilhada pela equipe.</p></div></article>
+    <article><span aria-hidden="true">02</span><div><h3>Novidades e histórico</h3><p>Acompanhe atualizações da equipe, registros do projeto e respostas às suas solicitações.</p></div></article>
+    <article><span aria-hidden="true">03</span><div><h3>Propostas e documentos</h3><p>Consulte a proposta aprovada e baixe contratos e outros arquivos que forem liberados para você.</p></div></article>
+    <article><span aria-hidden="true">04</span><div><h3>Suporte técnico</h3><p>Envie uma dúvida ou solicitação diretamente à Connect Plus e consulte o histórico do atendimento.</p></div></article>
+  </div>
+</section>
+
+<section class="panels" id="parceiros">
+ <article class="partner">
+   <h2>Para arquitetos e designers</h2>
+   <p>Vamos criar projetos incríveis juntos. Integração técnica, atendimento personalizado e soluções que respeitam a estética do projeto.</p>
+   <a class="btn" target="_blank" href="https://wa.me/5571993342920?text=Olá!%20Quero%20conhecer%20a%20parceria%20para%20arquitetos%20e%20designers.">CONHEÇA NOSSAS PARCERIAS →</a>
+ </article>
+ <article class="phone">
+   <div class="phone-copy">
+     <span class="eyebrow">CONTROLE PELO CELULAR</span>
+     <h2>A automação da sua casa na palma da mão.</h2>
+     <p>Iluminação, climatização, cortinas e cenas reunidas em uma experiência simples para acompanhar sua rotina.</p>
+     <a class="outline" href="#solucoes">CONHEÇA AS SOLUÇÕES</a>
+   </div>
+   <div class="home-control-panel" aria-label="Ilustração de painel de controle de automação residencial">
+     <div class="home-control-screen">
+       <div class="phone-statusbar"><span>9:41</span><span aria-hidden="true">● ▮▮ ▰</span></div>
+       <div class="phone-dynamic-island" aria-hidden="true"></div>
+       <div class="home-control-top"><span class="home-control-mark" aria-hidden="true">⌂</span><span><b>Minha casa</b><small>Todos os ambientes</small></span><span class="home-control-status"><i></i>Conectada</span></div>
+       <div class="home-control-scene"><span><small>CENA FAVORITA</small><b>Cheguei em casa</b></span><span class="home-control-scene-icon" aria-hidden="true">✦</span></div>
+       <div class="home-control-list">
+         <div class="home-control-device"><span class="home-control-icon" aria-hidden="true">☼</span><span><b>Iluminação</b><small>Sala · 70%</small></span><i class="home-control-toggle is-on" aria-hidden="true"></i></div>
+         <div class="home-control-device"><span class="home-control-icon" aria-hidden="true">❄</span><span><b>Climatização</b><small>Conforto · 22°</small></span><i class="home-control-toggle is-on" aria-hidden="true"></i></div>
+         <div class="home-control-device"><span class="home-control-icon" aria-hidden="true">▤</span><span><b>Cortinas</b><small>Sala · Abertas</small></span><i class="home-control-toggle" aria-hidden="true"></i></div>
+       </div>
+       <div class="home-control-footer"><span>⌂&nbsp; Casa</span><span>◉&nbsp; Cenas</span><span>⚙&nbsp; Ajustes</span></div>
+       <div class="phone-home-indicator" aria-hidden="true"></div>
+     </div>
+   </div>
+ </article>
+</section>
+
+<section class="contact" id="contato">
+ <div class="contact-info">
+  <span class="eyebrow">CONTATO</span><h2>Solicite seu orçamento</h2>
+  <p>Fale com nossa equipe e descubra como a automação pode transformar o seu imóvel.</p>
+  <a target="_blank" href="https://wa.me/5571993342920">☎ &nbsp;(71) 99334-2920</a>
+  <a href="mailto:connectplusautomacao26@gmail.com">✉ &nbsp;connectplusautomacao26@gmail.com</a>
+  <span>⌖ &nbsp;Salvador - BA e Região</span>
+  <div class="social-links">
+   <a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/connectplus_oficial/" aria-label="Instagram da Connect Plus"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg><span>Instagram</span></a>
+   <a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/connect-plus-204ab1430/" aria-label="LinkedIn da Connect Plus"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="8" r="1.3" fill="currentColor"/><path d="M6.3 10.5h2.4V18H6.3zm4.2 0h2.3v1c.8-1 1.8-1.3 3-1.3 2.2 0 3.7 1.4 3.7 4.2V18h-2.4v-3.3c0-1.6-.5-2.4-1.8-2.4-1.4 0-2.2.9-2.2 2.8V18h-2.6z" fill="currentColor"/></svg><span>LinkedIn</span></a>
+  </div>
+ </div>
+ <form id="leadForm" onsubmit="return enviarWhatsApp(event)">
+  <div class="form-grid">
+   <label for="nome">Nome <span>(obrigatório)</span><input id="nome" name="nome" autocomplete="name" maxlength="100" required placeholder="Como podemos chamar você?"></label>
+   <label for="telefone">WhatsApp <span>(opcional)</span><input id="telefone" name="telefone" type="tel" autocomplete="tel" maxlength="24" placeholder="(71) 90000-0000"></label>
+   <label for="email">E-mail <span>(opcional)</span><input id="email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="voce@exemplo.com"></label>
+   <label for="imovel">Tipo de imóvel <span>(opcional)</span><select id="imovel" name="imovel"><option value="">Selecione</option><option>Casa</option><option>Apartamento</option><option>Comercial</option></select></label>
+  </div>
+  <label for="mensagem">Mensagem <span>(opcional)</span><textarea id="mensagem" name="mensagem" maxlength="1500" placeholder="Conte, em poucas palavras, o que você precisa."></textarea></label>
+  <label class="privacy-ack"><input id="privacyAck" name="privacyAck" type="checkbox" required><span>Li o <a href="politicas.html#privacidade">Aviso de Privacidade</a> e estou ciente de que os dados informados serão colocados no link do WhatsApp para preparar a mensagem. A Meta pode receber esses dados quando o link abrir; a Connect Plus só recebe a mensagem se eu confirmar o envio no aplicativo.</span></label>
+  <button class="btn large" type="submit">ENVIAR SOLICITAÇÃO</button>
+ </form>
+</section>
 </main>
-<footer class="page-footer"><span class="footer-brand"><strong>Connect Plus</strong><small>Automação Residencial</small></span><span class="footer-description">Automação residencial com acompanhamento de ponta a ponta</span><nav aria-label="Políticas e termos"><a href="../politicas.html#privacidade">Privacidade</a><a href="../politicas.html#termos">Termos de uso</a><a href="../politicas.html#cookies">Cookies</a><a href="../politicas.html#reembolso">Reembolso</a></nav></footer>
-<template id="projectTemplate"><article class="project card"><div class="project-head"><div><p class="eyebrow">SEU PROJETO <span data-field="code"></span></p><h2 data-field="title"></h2></div><span class="pill" data-field="status"></span></div><div class="summary"><div class="metric"><small>Andamento</small><strong data-field="progress"></strong><div class="progress"><i data-field="progressBar"></i></div></div><div class="metric"><small>Próxima etapa</small><strong data-field="nextStep"></strong></div><div class="metric"><small>Previsão informada</small><strong data-field="expectedDate"></strong></div></div><section class="client-proposal" data-field="proposal" hidden><h3>Proposta aprovada</h3><div class="proposal-details" data-field="proposalDetails"></div></section><section class="updates-section"><div class="section-heading"><div><h3>Atualizações do projeto</h3><p>Acompanhe cada novidade registrada pela equipe.</p></div><span class="updates-count" data-field="updatesCount"></span></div><div class="updates" data-field="updates"></div></section><h3>Documentos liberados</h3><div class="documents" data-field="documents"></div><section class="support-section"><h3>Solicitar suporte técnico</h3><p class="sub">Envie sua dúvida ou solicitação diretamente à Connect Plus.</p><form data-field="supportForm" class="support-form"><label>Assunto<select name="subject" required><option value="">Selecione</option><option>Problema técnico</option><option>Dúvida de uso</option><option>Ajuste na automação</option><option>Outro assunto</option></select></label><label>Telefone para retorno<input name="phone" type="tel" maxlength="40" placeholder="(71) 90000-0000"></label><label>Descreva como podemos ajudar<textarea name="message" minlength="10" maxlength="3000" required rows="4" placeholder="Conte o que aconteceu ou o suporte necessário"></textarea></label><button class="button" type="submit">Enviar solicitação</button><p class="message" data-field="supportMessage" role="status" aria-live="polite"></p></form><div class="support-history" data-field="supportHistory"></div></section></article></template>
-<template id="updateTemplate"><article class="update"><span class="update-marker" aria-hidden="true"></span><div class="update-content"><div class="update-title-row"><strong data-field="title"></strong><span class="update-badge" data-field="badge" hidden></span></div><p data-field="message"></p><small><span class="update-date-icon" aria-hidden="true">◷</span><span data-field="date"></span></small></div></article></template>
-<dialog id="errorDialog" class="dialog"><form method="dialog"><h2>Não foi possível carregar</h2><p id="errorText"></p><button class="button">Fechar</button></form></dialog>
-<dialog id="reviewDialog" class="dialog review-dialog" aria-labelledby="reviewDialogTitle">
-  <section>
-    <p class="eyebrow">REVISÃO DO CONTRATO</p>
-    <h2 id="reviewDialogTitle">Revise as informações antes da assinatura</h2>
-    <p>Confira o documento e, se desejar, confirme a leitura da versão disponibilizada.</p>
-    <div class="review-document"><strong id="reviewDocumentTitle"></strong><small id="reviewDocumentFile"></small><button id="downloadReviewDocument" type="button" class="link-button">Baixar e conferir o documento</button></div>
-    <label class="review-consent"><input id="reviewConsent" type="checkbox"><span>Confirmo que acessei e revisei este contrato. Estou ciente de que a assinatura será feita presencialmente, em papel.</span></label>
-    <p class="review-disclaimer">Este termo registra a confirmação de leitura desta versão. Ele não substitui a assinatura presencial nem formaliza, por si só, a contratação.</p>
-    <p id="reviewStatus" class="message" role="status" aria-live="polite"></p>
-    <div class="review-actions"><button id="reviewClose" type="button" class="button secondary">Voltar ao contrato</button><button id="confirmReview" type="button" class="button">Confirmar que revisei</button></div>
-    <p class="review-footnote">A equipe combinará a assinatura presencial e a entrega das vias.</p>
+<footer>
+ <a class="logo footer-logo" href="#inicio" aria-label="Connect Plus - Início"><img src="ConnectPlus_Logo_Horizontal_Site-previa.webp" alt="Connect Plus Automação Residencial"></a>
+ <span>© 2026 Connect Plus Automação Residencial · Salvador - BA e Região</span>
+ <div class="footer-social"><a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/connectplus_oficial/"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg><span>Instagram</span></a><a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/connect-plus-204ab1430/"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="8" r="1.3" fill="currentColor"/><path d="M6.3 10.5h2.4V18H6.3zm4.2 0h2.3v1c.8-1 1.8-1.3 3-1.3 2.2 0 3.7 1.4 3.7 4.2V18h-2.4v-3.3c0-1.6-.5-2.4-1.8-2.4-1.4 0-2.2.9-2.2 2.8V18h-2.6z" fill="currentColor"/></svg><span>LinkedIn</span></a></div>
+ <nav class="legal-links" aria-label="Políticas e termos"><a href="politicas.html#privacidade">Privacidade</a><a href="politicas.html#termos">Termos de uso</a><a href="politicas.html#cookies">Cookies</a><a href="politicas.html#reembolso">Reembolso</a><button type="button" data-cookie-settings>Ajustar cookies</button></nav>
+</footer>
+<!-- ASSISTENTE VIRTUAL CONNECT PLUS -->
+<div class="cp-chatbot">
+
+  <button
+    id="cp-chat-toggle"
+    type="button"
+    aria-label="Abrir atendimento virtual"
+    aria-expanded="false"
+    aria-controls="cp-chat-window">
+    <img
+  loading="lazy" src="assistente-connectplus.png"
+  alt=""
+  class="cp-chat-icon">
+  </button>
+
+  <section
+    id="cp-chat-window"
+    role="dialog"
+    aria-label="Assistente virtual Connect Plus"
+    hidden>
+
+    <div class="cp-chat-header">
+      <div>
+        <strong>Assistente Connect Plus</strong>
+        <small>Atendimento virtual</small>
+      </div>
+
+      <button
+        id="cp-chat-close"
+        type="button"
+        aria-label="Fechar atendimento">
+        ✕
+      </button>
+    </div>
+
+    <div class="cp-chat-body">
+
+      <p class="cp-chat-message">
+        Olá! 👋 Seja bem-vindo à Connect Plus.
+        Como posso ajudar você hoje?
+      </p>
+
+      <div id="cp-chat-response"
+           aria-live="polite"></div>
+
+      <div class="cp-chat-options">
+
+        <button type="button" data-cp-topic="servicos">
+          🏠 Conhecer nossos serviços
+        </button>
+
+        <button type="button" data-cp-topic="automacao">
+          💡 Como funciona a automação?
+        </button>
+
+        <button type="button" data-cp-topic="orcamento">
+          💰 Solicitar orçamento
+        </button>
+
+        <button type="button" data-cp-topic="parcerias">
+          🤝 Parcerias e indicações
+        </button>
+
+        <button type="button" data-cp-topic="especialista">
+          📲 Falar com um especialista
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="cp-chat-footer">
+      Connect Plus • Automação Residencial
+    </div>
+
   </section>
-</dialog>
-</body>
-</html>
+
+</div>
+<!-- FIM DO ASSISTENTE VIRTUAL -->
+<section id="cookieBanner" class="cookie-banner" role="region" aria-labelledby="cookieTitle" hidden>
+  <div class="cookie-banner-copy"><strong id="cookieTitle">Sua privacidade importa</strong><p>Usamos armazenamento essencial para guardar sua escolha. Com sua autorização, o Google Analytics mede visitas ao site. Você pode recusar ou alterar a escolha quando quiser. <a href="politicas.html#cookies">Saiba mais</a>.</p></div>
+  <div class="cookie-banner-actions"><button type="button" class="cookie-button" data-cookie-reject>Rejeitar opcionais</button><button type="button" class="cookie-button" data-cookie-settings>Personalizar</button><button type="button" class="cookie-button primary" data-cookie-accept>Aceitar analytics</button></div>
+</section>
+<dialog id="cookiePreferences" class="cookie-dialog" aria-labelledby="cookiePreferencesTitle"><form method="dialog"><p class="eyebrow">PREFERÊNCIAS DE PRIVACIDADE</p><h2 id="cookiePreferencesTitle">Escolha o que pode ser usado</h2><p>Os recursos opcionais ficam desligados até você autorizar. Sua escolha pode ser alterada depois no rodapé.</p><div class="cookie-option"><div><strong>Essenciais</strong><small>Guardam sua preferência de cookies e permitem funções solicitadas. Sempre ativos.</small></div><span class="cookie-required">Sempre ativos</span></div><label class="cookie-option" for="analyticsConsent"><span><strong>Medição de audiência</strong><small>Google Analytics: páginas visitadas e informações técnicas do navegador. Não enviamos os campos do formulário.</small></span><input id="analyticsConsent" type="checkbox"></label><div class="cookie-dialog-actions"><button type="button" class="cookie-button" data-cookie-reject>Rejeitar opcionais</button><button type="button" class="cookie-button primary" data-cookie-save>Salvar escolha</button></div><button type="button" class="cookie-dialog-close" aria-label="Fechar preferências" data-cookie-close>Fechar</button></form></dialog>
+<script src="script.js?v=aura-2afdbbf"></script>
+<script src="budget-simulator.js?v=pdf1" defer></script>
+<script src="guide-signup.js" defer></script>
+<script src="service-stories.js?v=prime2" defer></script>
+<script src="interactive-scenes.js?v=20261122" defer></script>
+<script src="cookie-consent.js?v=20261201" data-ga-id="G-MHSVJ2VJ2D" defer></script>
+<script>
+(function () {
+  const toggle = document.querySelector('.menu-toggle');
+  const nav = document.querySelector('#menu-principal');
+  if (!toggle || !nav) return;
+  function closeMenu() { toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-label', 'Abrir menu'); nav.classList.remove('menu-open'); }
+  toggle.addEventListener('click', function () {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+    nav.classList.toggle('menu-open', open);
+  });
+  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+  window.addEventListener('resize', () => { if (window.innerWidth > 900) closeMenu(); });
+})();
+</script>
+
+</body></html>
+
+
+
