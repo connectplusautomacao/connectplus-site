@@ -884,17 +884,17 @@ const primeTerms=['ESCOPO E VALORES: esta proposta discrimina os serviços, mate
 function primeBook(p){
  const win=window.open('','_blank')
  if(!win)return alert('Permita abrir a apresentação em uma nova guia.')
- const e=v=>String(v??'').replaceAll('&','&').replaceAll('<','<').replaceAll('>','>')
+ const e=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
  const br=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
  const rows=p.items||[], url=new URL('../',location.href).href
- const sheet=(title,body,photo='')=>'<section style="'+(photo?'background:linear-gradient(90deg,#100d09ef,#120f0833),url('+url+photo+') center/cover;color:white':'')+'"><small>CONNECT PLUS   /   '+e(p.code)+'</small><h1>'+title+'</h1>'+body+'</section>'
+ const sheet=(title,body,photo='')=>'<section style="'+(photo?'background:linear-gradient(90deg,#100d09ef,#120f0833),url('+url+photo+') center/cover;color:white':'')+'"><small>CONNECT PLUS &nbsp; / &nbsp; '+e(p.code)+'</small><h1>'+title+'</h1>'+body+'</section>'
  const d=win.document
  d.write('<!doctype html><meta charset=utf-8><title>Proposta '+e(p.code)+'</title><style>@page{size:A4 landscape;margin:0}*{box-sizing:border-box;print-color-adjust:exact}body{background:#29241f;margin:0;color:#241d16;font:16px/1.45 Arial}section{margin:18px auto;padding:6%;background:#faf8f3;width:min(100%,1100px);min-height:min(70vw,760px);break-before:page;overflow-wrap:anywhere}section:first-of-type{break-before:auto}h1,h2{font:normal clamp(29px,4vw,56px) Georgia}h2{font-size:26px;color:#916634}small{letter-spacing:2px;color:#bd904d;font-weight:bold}td,th{border-bottom:1px solid #cfb993;padding:12px;text-align:right}td:first-child,th:first-child{text-align:left}table{width:100%;border-collapse:collapse}tr,p{break-inside:avoid}button{padding:14px;background:#edcb93;border:none;cursor:pointer;position:sticky;top:0}img{max-width:55%}@media print{button{display:none}section{margin:0;padding:16mm;width:297mm;min-height:209mm;font-size:15px}h1{font-size:37px}td{padding:8px}}@media(max-width:620px){td,th{padding:4px;font-size:12px}}</style><button onclick="window.print()">Imprimir / Salvar como PDF</button>'+
  sheet('Proposta comercial','<img width=220 src="'+url+'ConnectPlus_Logo_Horizontal_Site.png"><h1>'+e(p.client)+'</h1><p>'+e(p.date)+' · '+e(p.approvedAt?'Aprovada em '+p.approvedAt:'Para análise')+'</p>','connectplus-hero-elegancia-2026.webp')+
  sheet('A experiência Connect Plus','<p style="max-width:52%;font:italic 24px Georgia">“Nós não instalamos tecnologia. Nós projetamos a forma como você viverá nos próximos anos.”</p><p style="max-width:52%">'+e(p.summary)+'</p>','service-iluminacao-premium-2026.webp')+
  sheet('Soluções selecionadas',rows.map(i=>'<p style="display:flex;align-items:center;gap:20px">'+(/^instala/i.test(i.description)?'<img width=100 src="'+url+'portal/instalacao.webp">':/^interruptor inteligente/i.test(i.description)?'<img width=100 src="'+url+'portal/interruptor.webp">':'')+e(i.quantity)+' × '+e(i.description)+'</p>').join(''))+
  sheet('Investimento','<table><tr><th>Descrição<th>Qtd.<th>Unitário<th>Subtotal</tr>'+rows.map(i=>'<tr><td>'+e(i.description)+'<td>'+e(i.quantity)+'<td>'+br(i.unitPrice)+'<td>'+br(i.total)+'</tr>').join('')+'</table><h2>Total • '+br(p.total)+'</h2>Prazo: '+e(p.deadline)+' • Pagamento: '+e(p.payment)+' • Validade: '+e(p.validity))+
- sheet('Da aprovação à entrega','<p>01   Planejamento e definição das datas</p><p>02   Execução dos serviços contratados</p><p>03   Testes e orientação de uso</p><p><a style="color:#edcb93" href="'+url+'portal/">Acompanhe seu projeto no Portal do Cliente →</a></p>','connectplus-hero-elegancia-2026.webp')+
+ sheet('Da aprovação à entrega','<p>01 &nbsp; Planejamento e definição das datas</p><p>02 &nbsp; Execução dos serviços contratados</p><p>03 &nbsp; Testes e orientação de uso</p><p><a style="color:#edcb93" href="'+url+'portal/">Acompanhe seu projeto no Portal do Cliente →</a></p>','connectplus-hero-elegancia-2026.webp')+
  sheet('Garantia e aceite',primeTerms.map(t=>'<p>'+e(t)+'</p>').join('')+'<p>'+e(p.decidedAt?'Resposta registrada em '+new Date(p.decidedAt).toLocaleString('pt-BR'):'')+'</p><hr>Connect Plus • Salvador, BA • CNPJ 69.906.688/0001-70<br>(71) 99334-2920 • connectplusautomacao26@gmail.com')+sheet('Assinaturas','<p>Proposta '+e(p.code)+' · '+e(p.client)+' · '+br(p.total)+'</p><div style="display:flex;gap:32px;margin-top:60px">'+['Connect Plus','Cliente'].map(t=>'<div style="flex:1;text-align:center"><div style="height:125px;border:1px dashed #ae9163;border-radius:12px"></div><p>'+t+'</p></div>').join('')+'</div><p>Confira o PDF original em validar.iti.gov.br.</p>'))
  d.close();win.opener=null
 }
@@ -912,30 +912,14 @@ function primeDecision(details,p,project){
  if(expired)heading.textContent='Validade encerrada. Solicite uma nova proposta.'
  if(expired||p.decision&&!['approved','pending'].includes(p.decision))return
  const original=details.querySelector('[data-gov-original]')
- const originalDoc=original?._doc||null
  const top=make('div','')
  details.prepend(top)
  top.style.cssText='background:#211e18;color:#fff8ea;border-radius:14px;padding:18px;margin:12px 0;line-height:1.5;grid-column:1/-1'
  make('strong','Assinatura digital',top).style.cssText='color:#fff8ea;font:normal 23px Georgia'
  const note=make('p',original?'Baixe o original abaixo. No GOV.BR, selecione esse mesmo PDF.':'Salve a proposta em PDF e selecione o arquivo no GOV.BR.',top)
  note.style.cssText='color:#fff8ea;margin:8px 0;font-size:15px'
-
- // Opção 2: botão "Abrir proposta ↗" como primeiro botão dentro do card escuro
- const openBtn=action('Abrir proposta ↗',async()=>{
-  if(!originalDoc){primeBook(p);return}
-  openBtn.disabled=true
-  try{
-   const {data,error}=await client.storage.from(BUCKET).createSignedUrl(originalDoc.storage_path,120)
-   if(error||!data?.signedUrl)throw error
-   window.open(data.signedUrl,'_blank','noopener,noreferrer')
-  }catch{
-   showError('Não foi possível abrir o PDF agora. Tente baixar o original.')
-  }finally{openBtn.disabled=false}
- },top)
- openBtn.style.cssText='display:flex;width:100%;justify-content:center;align-items:center;background:#f1cf93;color:#201b13;padding:13px 18px;border:0;border-radius:10px;font-weight:bold;cursor:pointer;margin:8px 0 10px'
-
  const sign=action('Assinar pelo GOV.BR ↗',()=>window.open('https://assinador.iti.br/','_blank','noopener,noreferrer'),top)
- sign.style.cssText='display:inline-flex;background:#3a3328;color:#fff8ea;border:1px solid #e5c387;padding:12px 18px;border-radius:10px;font-weight:bold;cursor:pointer;margin:5px 8px 5px 0'
+ sign.style.cssText='display:inline-flex;background:#f1cf93;color:#201b13;padding:13px 18px;border:0;border-radius:10px;font-weight:bold;cursor:pointer;margin:5px 8px 5px 0'
  if(original){original.querySelector('a[href*="assinador.iti.br"]')?.remove();top.append(original)}
  else{
  action('Salvar proposta em PDF',()=>primeBook(p),top)
@@ -975,7 +959,7 @@ function primeDecision(details,p,project){
 function clientGov(where,doc,sign){
  const box=document.createElement('div')
  box.style.cssText='margin:14px 0;padding:16px;border:1px solid #d8c7a6;border-radius:14px;background:#fffaf1;color:#28211a;line-height:1.55;overflow-wrap:anywhere'
- box.dataset.govOriginal=1;box._doc=doc;where.append(box)
+ box.dataset.govOriginal=1;where.append(box)
  function add(tag,t){const n=document.createElement(tag);n.textContent=t;box.append(n);return n}
  add('strong',doc.title)
  add('p',sign?'Baixe o original e confira as assinaturas no ITI. Para assinar também, abra o GOV.BR, selecione o mesmo PDF e baixe a nova via. Envie a via assinada à equipe pelo canal combinado. Confirme sua decisão separadamente no portal.':'Baixe o PDF original para verificar a assinatura no ITI. Não use a opção de imprimir para gerar outra cópia.')
@@ -1026,4 +1010,26 @@ function returnPanel(top,p,project){
  })
  agree.onchange=sync
  file.onchange=async()=>{
- const current=++seq,f=file.files[0];valid=null;agree.checked=
+ const current=++seq,f=file.files[0];valid=null;agree.checked=false;error.textContent='';sync()
+ if(!f)return
+ if(!/\.pdf$/i.test(f.name)||!f.size||f.size>15728640){error.textContent='Escolha um PDF de até 15 MB.';return}
+ if((f.name.match(/(?:CP|REC)-\d+/ig)||[]).some(x=>x.toUpperCase()!==project.code.toUpperCase())){error.textContent='O número no arquivo não corresponde a '+project.code+'.';return}
+ try{
+ const raw=new TextDecoder('latin1').decode(await f.arrayBuffer())
+ if(current!==seq)return
+ if(!raw.startsWith('%PDF-')||!raw.trimEnd().endsWith('%%EOF')||!/\/ByteRange\s*\[\s*0\s+\d+\s+\d+\s+\d+\s*\]/.test(raw)||!/\/Contents\s*<\s*30/i.test(raw)){error.textContent='Não encontrei a estrutura de assinatura. Selecione o original baixado do GOV.BR.';return}
+ valid=f;sync()
+ }catch{error.textContent='Não consegui ler o PDF. Selecione o arquivo novamente.'}
+ }
+ send.onclick=async()=>{
+ if(busy||!valid||!agree.checked||file.files[0]!==valid)return
+ busy=true;sync();error.textContent='Enviando…'
+ try{
+ const result=await endpoint('send',valid.slice(0,valid.size,'application/pdf'))
+ if(!result.received&&!result.duplicate)throw Error('Recebimento não confirmado.')
+ status.textContent=(result.duplicate?'Este PDF já foi recebido.':'PDF recebido pela equipe.')+' A assinatura ainda precisa ser conferida.'
+ valid=null;file.value='';agree.checked=false;error.textContent='';form.hidden=true;open.textContent='Enviar outra via';open.setAttribute('aria-expanded','false')
+ }catch(e){error.textContent=e instanceof TypeError?'Confira sua conexão e o histórico antes de tentar novamente.':e.message}
+ finally{busy=false;sync()}
+ }
+}
