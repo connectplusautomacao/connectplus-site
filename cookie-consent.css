@@ -6,3 +6,12 @@
 @media(max-width:760px){.cookie-banner{grid-template-columns:1fr;gap:13px;padding:16px}.cookie-banner-actions{justify-content:stretch}.cookie-banner-actions .cookie-button{flex:1 1 130px}.legal-links{gap:12px}.legal-links a,.legal-links button{font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 .cookie-button,.cookie-button.primary{border-color:#087fe8;background:#087fe8;color:#fff}.cookie-button:hover,.cookie-button.primary:hover{background:#066bc4}
+
+/* aviso compacto: não cobrir os botões de orçamento */
+html body .cookie-banner{bottom:max(8px,env(safe-area-inset-bottom))!important;padding:10px 14px!important;gap:10px!important}
+html body .cookie-banner-copy strong{display:none!important}
+html body .cookie-banner-copy p{margin:0!important;font-size:12.5px!important;line-height:1.4!important}
+html body .cookie-banner .cookie-button{min-height:40px!important;padding:8px 10px!important;font-size:12.5px!important}
+@media(max-width:760px){html body .cookie-banner-actions{flex-wrap:nowrap!important;gap:6px!important}html body .cookie-banner-actions .cookie-button{flex:1 1 0!important;min-width:0!important;line-height:1.2!important}}
+@media(max-width:760px){html body main .hero{align-items:flex-start!important}html body main .hero .hero-content{padding-top:20px!important}}
+@media(min-width:761px){html body .cookie-banner .cookie-button{min-height:34px!important;padding:6px 10px!important}html body .cookie-banner{padding:7px 14px!important}}
