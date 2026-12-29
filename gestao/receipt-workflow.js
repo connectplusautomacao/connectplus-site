@@ -17,7 +17,8 @@ function receiptQuote(quoteId = db.receipt.quoteId) {
 function receiptQuoteTotal(saved) {
   const items = saved?.q?.items || [];
   if (!items.length || items.some((item) => item.price === '' || item.price == null)) return null;
-  return items.reduce((sum, item) => sum + (Number(item.qty) || 0) * (Number(item.price) || 0), 0);
+  const gross = items.reduce((sum, item) => sum + (Number(item.qty) || 0) * (Number(item.price) || 0), 0);
+  return gross - quoteDiscount(saved.q, gross);
 }
 
 function receiptPlanPayments(planId) {

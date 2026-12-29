@@ -87,6 +87,7 @@ function quoteFingerprint(q) {
     number: q.number, date: q.date, client: q.client, email: q.email, summary: q.summary,
     payment: q.payment, deadline: q.deadline, validity: q.validity,
     items: (q.items || []).map((item) => ({ name: item.name, qty: item.qty, price: item.price })),
+    ...(Number(q.discount) > 0 ? { discount: q.discount, discountType: q.discountType } : {}),
   });
 }
 
@@ -355,7 +356,9 @@ function proposalSnapshot(saved) {
       total: Number((quantity * unitPrice).toFixed(2)),
     };
   });
-  const total = Number(items.reduce((sum, item) => sum + item.total, 0).toFixed(2));
+  const subtotal = Number(items.reduce((sum, item) => sum + item.total, 0).toFixed(2));
+  const discount = quoteDiscount(q, subtotal);
+  const total = Number((subtotal - discount).toFixed(2));
   return {
     code: safeText(saved.id),
     date: safeText(q.date),
@@ -364,6 +367,7 @@ function proposalSnapshot(saved) {
     summary: safeText(q.summary).slice(0, 1600),
     items,
     total,
+    ...(discount > 0 ? { subtotal, discount, discountLabel: quoteDiscountLabel(q) } : {}),
     payment: safeText(q.payment).slice(0, 240),
     deadline: safeText(q.deadline).slice(0, 240),
     validity: safeText(q.validity).slice(0, 120),
@@ -898,7 +902,7 @@ function primeBook(p){
  sheet('Proposta comercial','<img width=220 src="'+url+'ConnectPlus_Logo_Horizontal_Site.png"><h1>'+e(p.client)+'</h1><p>'+e(p.date)+' · '+e(p.approvedAt?'Aprovada em '+p.approvedAt:'Para análise')+'</p>','connectplus-hero-elegancia-2026.webp')+
  sheet('A experiência Connect Plus','<p style="max-width:52%;font:italic 24px Georgia">“Nós não instalamos tecnologia. Nós projetamos a forma como você viverá nos próximos anos.”</p><p style="max-width:52%">'+e(p.summary)+'</p>','service-iluminacao-premium-2026.webp')+
  sheet('Soluções selecionadas',rows.map(i=>'<p style="display:flex;align-items:center;gap:20px">'+(/^instala/i.test(i.description)?'<img width=100 src="'+url+'portal/instalacao.webp">':/^interruptor inteligente/i.test(i.description)?'<img width=100 src="'+url+'portal/interruptor.webp">':'')+e(i.quantity)+' × '+e(i.description)+'</p>').join(''))+
- sheet('Investimento','<table><tr><th>Descrição<th>Qtd.<th>Unitário<th>Subtotal</tr>'+rows.map(i=>'<tr><td>'+e(i.description)+'<td>'+e(i.quantity)+'<td>'+br(i.unitPrice)+'<td>'+br(i.total)+'</tr>').join('')+'</table><h2>Total • '+br(p.total)+'</h2>Prazo: '+e(p.deadline)+' • Pagamento: '+e(p.payment)+' • Validade: '+e(p.validity))+
+ sheet('Investimento','<table><tr><th>Descrição<th>Qtd.<th>Unitário<th>Subtotal</tr>'+rows.map(i=>'<tr><td>'+e(i.description)+'<td>'+e(i.quantity)+'<td>'+br(i.unitPrice)+'<td>'+br(i.total)+'</tr>').join('')+'</table>'+(p.discount>0?'<p style="text-align:right">Subtotal: '+br(p.subtotal)+'<br><b>'+e(p.discountLabel)+': - '+br(p.discount)+'</b></p>':'')+'<h2>Total • '+br(p.total)+'</h2>Prazo: '+e(p.deadline)+' • Pagamento: '+e(p.payment)+' • Validade: '+e(p.validity))+
  sheet('Da aprovação à entrega','<p>01 &nbsp; Planejamento e definição das datas</p><p>02 &nbsp; Execução dos serviços contratados</p><p>03 &nbsp; Testes e orientação de uso</p><p><a style="color:#edcb93" href="'+url+'portal/">Acompanhe seu projeto no Portal do Cliente →</a></p>','connectplus-hero-elegancia-2026.webp')+
  sheet('Garantia e aceite',primeTerms.map(t=>'<p>'+e(t)+'</p>').join('')+'<p>'+e(p.decidedAt?'Resposta registrada em '+new Date(p.decidedAt).toLocaleString('pt-BR'):'')+'</p><hr>Connect Plus • Salvador, BA • CNPJ 69.906.688/0001-70<br>(71) 99334-2920 • connectplusautomacao26@gmail.com')+sheet('Assinaturas','<p>Proposta '+e(p.code)+' · '+e(p.client)+' · '+br(p.total)+'</p><div style="display:flex;gap:32px;margin-top:60px">'+['Connect Plus','Cliente'].map(t=>'<div style="flex:1;text-align:center"><div style="height:125px;border:1px dashed #ae9163;border-radius:12px"></div><p>'+t+'</p></div>').join('')+'</div><p>Confira o PDF original em validar.iti.gov.br.</p>'))
  d.close();win.opener=null
@@ -917,7 +921,7 @@ for(const [k,v] of Object.entries(status))get('cFilter').add(new Option(v,k))
 function newForm(row){
  if(!confirm('Abrir um novo orçamento? Salve antes qualquer edição em andamento.'))return
  db.quote=defaultQuote()
- if(row){for(let k of ['client','email','phone','address','document','summary','payment','deadline','validity','items'])db.quote[k]=structuredClone(row.q[k]??db.quote[k])}
+ if(row){for(let k of ['client','email','phone','address','document','summary','payment','deadline','validity','items','discount','discountType'])db.quote[k]=structuredClone(row.q[k]??db.quote[k])}
  fillQuoteForm();setTab('quote')
 }
 buttons('＋ Nova proposta',()=>newForm(),panel.firstChild)
@@ -939,7 +943,7 @@ function draw(){
  buttons('Duplicar',()=>newForm(row),tools)
  if(k==='draft'&&!q.portal)buttons('Enviar para análise',async e=>{
  const snap=proposalSnapshot(row),days=/^(\d{1,3})(?:\s*dias?)?$/i.exec(snap.validity.trim()),date=new Date(snap.date+'T12:00:00Z'),email=q.email?.trim().toLowerCase()
- if(!days||!Number(days[1])||!Number.isFinite(+date)||!/^\S+@\S+\.\S+$/.test(email)||!q.client||!(snap.total>0)||snap.items.some(x=>x.quantity<=0||x.unitPrice<0)||amount(row)!==snap.total)return alert('Confira cliente, e-mail, valores, data e validade em dias.')
+ if(!days||!Number(days[1])||!Number.isFinite(+date)||!/^\S+@\S+\.\S+$/.test(email)||!q.client||!(snap.total>0)||snap.items.some(x=>x.quantity<=0||x.unitPrice<0)||Math.abs(amount(row)-snap.total)>0.005)return alert('Confira cliente, e-mail, valores, data e validade em dias.')
  date.setUTCDate(date.getUTCDate()+Number(days[1]));let expiresOn=date.toISOString().slice(0,10)
  if(expiresOn<today())return alert('Validade encerrada. Atualize o orçamento.')
  if(!confirm('Liberar '+id+' • '+money(snap.total)+' para '+email+'? O primeiro acesso pode gerar convite por e-mail.'))return
